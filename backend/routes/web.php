@@ -5,11 +5,25 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AdminRecipeController;
 use App\Http\Controllers\AdminPurchaseDeleteController;
+use App\Http\Controllers\AdminOrderController;
+use App\Http\Controllers\AdminWeeklyReportController;
 use App\Http\Controllers\CompraController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/acceso-mayores', fn () => view('acceso-mayores'))->name('age.notice');
+Route::post('/acceso-mayores/confirmar', function (\Illuminate\Http\Request $request) {
+    $request->validate([
+        'mayor_edad' => ['required', 'accepted'],
+        'acepta_terminos' => ['required', 'accepted'],
+    ]);
+    $request->session()->put('eleven_mayor_edad', true);
+    $request->session()->regenerate();
+    return redirect()->route('home');
+})->middleware('throttle:10,1')->name('age.confirm');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/productos', [ProductController::class, 'index'])->name('products.index');
@@ -38,6 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mis-compras', [CompraController::class, 'index'])->name('orders.index');
     Route::get('/mis-compras/{order}', [CompraController::class, 'show'])->name('orders.show');
     Route::get('/mis-compras/{order}/comprobante', [CompraController::class, 'receipt'])->name('orders.receipt');
+    Route::get('/mis-compras/{order}/estado', [CompraController::class, 'status'])->name('orders.status');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:manage-store'])->group(function () {
@@ -46,6 +61,16 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:manage-store'])
     Route::get('/reportes/usuarios.csv', [AdminController::class, 'exportUsers'])->name('reports.users');
     Route::get('/reportes/compras.pdf', [AdminController::class, 'exportPurchasesPdf'])->name('reports.purchases.pdf');
     Route::get('/reportes/usuarios.pdf', [AdminController::class, 'exportUsersPdf'])->name('reports.users.pdf');
+    Route::get('/reportes/mas-vendidos.csv', [AdminReportController::class, 'bestSellersCsv'])->name('reports.best-sellers.csv');
+    Route::get('/reportes/mas-vendidos.pdf', [AdminReportController::class, 'bestSellersPdf'])->name('reports.best-sellers.pdf');
+    Route::get('/reportes/inventario.csv', [AdminReportController::class, 'inventoryCsv'])->name('reports.inventory.csv');
+    Route::get('/reportes/inventario.pdf', [AdminReportController::class, 'inventoryPdf'])->name('reports.inventory.pdf');
+    Route::get('/reportes/semanal', [AdminWeeklyReportController::class, 'index'])->name('reports.weekly');
+    Route::get('/reportes/semanal.csv', [AdminWeeklyReportController::class, 'csv'])->name('reports.weekly.csv');
+    Route::get('/reportes/semanal.pdf', [AdminWeeklyReportController::class, 'pdf'])->name('reports.weekly.pdf');
+    Route::get('/pedidos', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/pedidos/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::patch('/pedidos/{order}/estado', [AdminOrderController::class, 'update'])->middleware('throttle:20,1')->name('orders.status.update');
     Route::delete('/ventas/{purchase}', [AdminPurchaseDeleteController::class, 'destroy'])->whereNumber('purchase')->middleware('throttle:3,10')->name('sales.destroy');
     Route::get('/recetario/crear', [AdminRecipeController::class, 'create'])->name('recipes.create');
     Route::post('/recetario', [AdminRecipeController::class, 'store'])->name('recipes.store');

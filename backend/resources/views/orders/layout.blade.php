@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="{{ asset('css/eleven-checkout-theme.css') }}">
 <link rel="stylesheet" href="{{ asset('css/eleven-orders.css') }}">
 <link rel="stylesheet" href="{{ asset('css/eleven-payment.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eleven-v20.css') }}">
 </head>
 <body class="ed-body">
 @include('partials.navbar')

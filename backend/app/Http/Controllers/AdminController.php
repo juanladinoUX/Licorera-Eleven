@@ -61,6 +61,8 @@ class AdminController extends Controller
         $maxRevenue = max(1, (float) $chart->max('revenue'));
 
         $recipesReady = Schema::hasTable('recetas');
+        $lowStockProducts = Product::query()->whereColumn('Stock_Product', '<', 'Stock_Minimo')->orderBy('Stock_Product')->orderBy('ID_Product')->get();
+        $bestsellers = AdminReportController::bestSellers($filters, 15);
         $countQuery = DB::table('compra')->select('ID_User')->selectRaw('COUNT(*) AS cantidad');
         $purchasesByUser = $countQuery->groupBy('ID_User')->pluck('cantidad', 'ID_User');
         $tiposClientes = User::query()->orderByDesc('ID_user')->limit(30)->pluck('ID_user')->mapWithKeys(function ($id) use ($purchasesByUser) {
@@ -81,7 +83,11 @@ class AdminController extends Controller
             'userCount' => User::count(),
             'activeUsers' => User::where('estado', 1)->count(),
             'activeProducts' => Product::where('Estado_Product', 1)->count(),
-            'lowStock' => Product::where('Stock_Product', '<=', 5)->count(),
+            'lowStock' => $lowStockProducts->count(),
+            'lowStockProducts' => $lowStockProducts,
+            'bestsellers' => $bestsellers,
+            'inventoryPreview' => Product::orderBy('Stock_Product')->orderBy('Nombre_Product')->limit(20)->get(),
+            'inventoryValue' => (float) (DB::table('productos')->selectRaw('COALESCE(SUM(Stock_Product * Valor_Product), 0) AS total')->first()?->total ?? 0),
             'chart' => $chart,
             'maxRevenue' => $maxRevenue,
             'filters' => $filters,

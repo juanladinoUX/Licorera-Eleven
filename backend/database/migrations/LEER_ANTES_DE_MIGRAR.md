@@ -19,3 +19,7 @@ las tablas existentes.
 ## V16
 
 La migración `2026_11_25_000007_promotion_dates_and_payment_status.php` agrega las fechas y nombre de promoción, el estado del pago y actualiza los nombres de las columnas de medio y referencia. No elimina compras ni detalles. Revisa `CAMBIOS_V16.md` antes de ejecutar `php artisan migrate`.
+
+## V18
+
+`2026_11_25_000008_remove_alcohol_flag_from_products.php` elimina la columna `Es_Sin_Alcohol` **después** de las migraciones anteriores, conservando todos los registros. Los porcentajes y las fechas de promociones pasan a ser editables para cualquier producto en la administración. Los precios con descuento solo se previsualizan en la administración y no se aplican al checkout.

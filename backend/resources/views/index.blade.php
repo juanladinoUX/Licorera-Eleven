@@ -87,14 +87,12 @@
             <div class="product-grid" id="home-product-grid">
                 @forelse($products as $product)
                     <article class="product-card">
-                        <div class="product-img">@if($product->discountPercent() > 0)<span class="eleven-discount-badge">-{{ $product->discountPercent() }} %</span>@endif<img src="{{ $product->imageUrl() }}" alt="{{ $product->Nombre_Product }}">@include('partials.catalog-save-button', ['product' => $product])</div>
+                        <div class="product-img"><img src="{{ $product->imageUrl() }}" alt="{{ $product->Nombre_Product }}">@include('partials.catalog-save-button', ['product' => $product])</div>
                         <div class="product-info">
                             <span class="product-tag">{{ $product->category }}</span>
                             <h3 class="product-title">{{ $product->Nombre_Product }}</h3>
                             <p class="product-desc">{{ $product->Descripcion_Product }}</p>
-                            <div class="product-footer">@if($product->discountPercent() > 0)
-                                <div class="eleven-discount-pricing"><s>${{ number_format((float) $product->Valor_Product,0,',','.') }}</s><span class="product-price">${{ number_format($product->effectivePriceCop(),0,',','.') }} COP</span><small>{{ $product->Nombre_Promocion ?: 'Promoción vigente' }}</small></div>
-                                @else<span class="product-price">${{ number_format($product->Valor_Product, 0, ',', '.') }} COP</span>@endif</div>
+                            <div class="product-footer">@include('partials.product-price', ['product' => $product])</div>
                         </div>
                     </article>
                 @empty

@@ -11,7 +11,22 @@ class Compra extends Model
     protected $primaryKey = 'ID_Compra';
     public $timestamps = false;
     protected $guarded = ['*'];
-    protected $casts = ['Fecha_Compra' => 'date', 'Total_Compra' => 'decimal:2'];
+    protected $casts = ['Fecha_Compra' => 'date', 'Total_Compra' => 'decimal:2', 'Estado_Pedido_Actualizado_En' => 'datetime'];
+
+    public const ORDER_STATES = ['Recibido', 'En preparación', 'Listo para recoger', 'Retirado', 'Incidencia'];
+
+    public function getOrderStatusLabelAttribute(): string
+    {
+        $state = (string) ($this->Estado_Pedido ?? '');
+        return in_array($state, self::ORDER_STATES, true) ? $state : 'Sin seguimiento';
+    }
+
+    public function getOrderProgressAttribute(): int
+    {
+        return match ($this->order_status_label) {
+            'Recibido' => 1, 'En preparación' => 2, 'Listo para recoger' => 3, 'Retirado' => 4, default => 0,
+        };
+    }
 
     public function getPaymentMethodLabelAttribute(): string
     {

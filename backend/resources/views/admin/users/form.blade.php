@@ -9,7 +9,12 @@
 <form method="POST" action="{{ $user->exists ? route('admin.users.update', $user) : route('admin.users.store') }}" class="dash-form">@csrf @if($user->exists)@method('PUT')@endif
 <label>Nombre<input name="Nombre" minlength="3" maxlength="20" required value="{{ old('Nombre',$user->Nombre) }}"></label>
 <label>Apellido<input name="Apellido" minlength="3" maxlength="20" required value="{{ old('Apellido',$user->Apellido) }}"></label>
-<label>Documento<input name="N_Documento" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" required value="{{ old('N_Documento',$user->N_Documento) }}"></label>
+<label>Tipo de documento<select name="Tipo_Documento" required><option value="CC" @selected(old('Tipo_Documento', $user->Tipo_Documento ?? 'CC') === 'CC')>Cédula de ciudadanía</option><option value="CE" @selected(old('Tipo_Documento', $user->Tipo_Documento ?? 'CC') === 'CE')>Cédula de extranjería</option></select></label>
+<label>Número de documento<input name="N_Documento" minlength="5" maxlength="20" pattern="[A-Za-z0-9]{5,20}" required value="{{ old('N_Documento',$user->N_Documento) }}"></label>
+<label>Fecha de nacimiento @if($user->exists && !$user->Fecha_Nacimiento)<span class="field-hint">(sin dato anterior)</span>@endif<input name="Fecha_Nacimiento" type="date" min="1900-01-01" max="{{ \Carbon\Carbon::today('America/Bogota')->subYears(18)->format('Y-m-d') }}" {{ !$user->exists ? 'required' : '' }} value="{{ old('Fecha_Nacimiento',$user->Fecha_Nacimiento?->format('Y-m-d')) }}"></label>
+<label>Teléfono<input name="Telefono" type="tel" maxlength="20" {{ !$user->exists ? 'required' : '' }} value="{{ old('Telefono',$user->Telefono) }}"></label>
+<label>Ciudad de residencia<input name="Ciudad" maxlength="80" {{ !$user->exists ? 'required' : '' }} value="{{ old('Ciudad',$user->Ciudad) }}"></label>
+<label>País de residencia<input name="Pais_Residencia" maxlength="80" {{ !$user->exists ? 'required' : '' }} value="{{ old('Pais_Residencia',$user->Pais_Residencia ?? 'Colombia') }}"></label>
 <label>Correo electrónico<input name="Correo" type="email" maxlength="50" required value="{{ old('Correo',$user->Correo) }}"></label>
 <label class="wide">Dirección<input name="Direccion" minlength="5" maxlength="50" required value="{{ old('Direccion',$user->Direccion) }}"></label>
 <label>Rol<select name="Rol_User" required><option value="Cliente" @selected(old('Rol_User',$user->Rol_User ?? 'Cliente') === 'Cliente')>Cliente</option><option value="Admin" @selected(old('Rol_User',$user->Rol_User) === 'Admin')>Administrador</option></select></label>

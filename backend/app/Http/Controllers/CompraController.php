@@ -61,8 +61,10 @@ class CompraController extends Controller
                 throw ValidationException::withMessages(['items' => "Seleccionaste {$quantity} unidades de {$product->Nombre_Product}, pero solo hay " . (int) $product->Stock_Product . " disponibles. Reduce la cantidad para continuar."]);
             }
             $originalPriceCents = (int) round(((float) $product->Valor_Product) * 100);
+            // El descuento se calcula SIEMPRE aquí, en el servidor, con las fechas
+            // vigentes de hoy (hora de Colombia). El navegador nunca envía precios.
             $discountPercent = $product->discountPercent();
-            $priceCents = $product->effectivePriceCop() * 100;
+            $priceCents = $product->finalPriceCop() * 100;
             if ($priceCents <= 0 || $originalPriceCents <= 0 || $originalPriceCents % 100 !== 0) {
                 throw ValidationException::withMessages(['items' => 'Uno de los precios no es válido.']);
             }
@@ -132,6 +134,8 @@ class CompraController extends Controller
                 'Medio_Pago' => $data['medio_pago'],
                 'Referencia_Pedido' => 'ELV-'.Str::upper(Str::random(12)),
                 'Estado_Pago' => 'Pendiente',
+                'Estado_Pedido' => 'Recibido',
+                'Estado_Pedido_Actualizado_En' => now('America/Bogota')->format('Y-m-d H:i:s'),
             ]);
 
             foreach ($lines as $line) {
@@ -160,7 +164,7 @@ class CompraController extends Controller
     {
         $this->cliente($request);
         $query = Compra::query()->where('ID_User', (int) $request->user()->ID_user)->withCount('items');
-        $orders = $query->orderByDesc('ID_Compra')->paginate(10);
+        $orders = $query->orderByDesc('ID_Compra')->get();
         return view('orders.index', compact('orders'));
     }
 
@@ -181,6 +185,20 @@ class CompraController extends Controller
     {
         $order = $this->owned($request, $order);
         return view('orders.show', compact('order'));
+    }
+
+    /** Lectura restringida al dueño para actualizar el seguimiento sin recargar la página. */
+    public function status(Request $request, Compra $order)
+    {
+        $this->cliente($request);
+        abort_unless((int) $order->ID_User === (int) $request->user()->ID_user, 404);
+        return response()->json([
+            'estado' => $order->order_status_label,
+            'paso' => $order->order_progress,
+            'observacion' => $order->Observacion_Pedido ?: null,
+            'actualizado' => $order->Estado_Pedido_Actualizado_En?->format('d/m/Y H:i'),
+            'retiro' => 'Retiro en tienda · No hay servicio de domicilio',
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function receipt(Request $request, Compra $order)

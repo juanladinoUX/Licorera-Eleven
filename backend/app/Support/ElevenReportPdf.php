@@ -98,7 +98,7 @@ final class ElevenReportPdf
             self::fill($c, 45, $y-8, 505, .45, [0.93,0.89,0.84]);
         }
         self::fill($c, 45, 60, 505, 1, [0.88,0.75,0.48]);
-        self::text($c, 'ELEVEN · Informe administrativo de uso académico · No es factura ni comprobante fiscal.', 46, 44, 8, false, [0.53,0.44,0.44]);
+        self::text($c, 'ELEVEN · Informe de gestión · Uso interno · No es factura ni comprobante fiscal.', 46, 44, 8, false, [0.53,0.44,0.44]);
         self::text($c, 'Página '.$number.' de '.$pages, 474, 28, 8, true, [0.34,0.22,0.26]);
         return implode("\n", $c)."\n";
     }

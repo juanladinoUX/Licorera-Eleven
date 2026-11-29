@@ -17,9 +17,15 @@ class User extends Authenticatable
     protected $fillable = [
         'Nombre', 'Apellido', 'N_Documento', 'Correo', 'Contrasena',
         'Rol_User', 'Direccion', 'foto', 'estado',
+        'Tipo_Documento', 'Fecha_Nacimiento', 'Telefono', 'Ciudad', 'Pais_Residencia',
     ];
     protected $hidden = ['Contrasena'];
-    protected $casts = ['estado' => 'boolean'];
+    protected $casts = ['estado' => 'boolean', 'Fecha_Nacimiento' => 'date:Y-m-d'];
+
+    public function getEdadAttribute(): ?int
+    {
+        return $this->Fecha_Nacimiento ? (int) floor($this->Fecha_Nacimiento->diffInYears(\Carbon\Carbon::today('America/Bogota'))) : null;
+    }
 
     public function getAuthPasswordName(): string { return 'Contrasena'; }
     public function getEmailForPasswordReset(): string { return (string) $this->Correo; }

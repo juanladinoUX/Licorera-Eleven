@@ -16,20 +16,18 @@
 <form action="{{ route('products.index') }}" method="GET" class="eleven-search"><input name="q" placeholder="Buscar producto..." value="{{ request('q') }}" maxlength="80" aria-label="Buscar producto"><button class="btn btn-primary" type="submit">Buscar</button></form>
 </div>
 <div class="category-pills">
-@foreach(['Todos','Cerveza','Whisky','Aguardiente','Sin alcohol','Otros'] as $c)
+@foreach(['Todos','Cerveza','Whisky','Aguardiente','Ron','Vodka','Tequilas','Ginebras','Otros'] as $c)
 <a class="pill {{ (($category ?: 'Todos') === $c) ? 'active' : '' }}" href="{{ route('products.index', array_filter(['categoria' => $c === 'Todos' ? null : $c,'q' => request('q')])) }}">{{ $c }}</a>
 @endforeach
 </div>
 @if(!$databaseReady)<p class="eleven-alert">MySQL todavía no está conectado o falta importar <code>proyecto.sql</code>. Puedes revisar el diseño y configurar la BD después.</p>@endif
 <div class="product-grid">
 @forelse($products as $product)
-<article class="product-card"><div class="product-img">@if($product->discountPercent() > 0)<span class="eleven-discount-badge">-{{ $product->discountPercent() }} % @if($product->Nombre_Promocion) · {{ $product->Nombre_Promocion }} @endif</span>@endif<img src="{{ $product->imageUrl() }}" alt="{{ $product->Nombre_Product }}">@include('partials.catalog-save-button', ['product' => $product])</div>
+<article class="product-card"><div class="product-img"><img src="{{ $product->imageUrl() }}" alt="{{ $product->Nombre_Product }}">@include('partials.catalog-save-button', ['product' => $product])</div>
 <div class="product-info"><span class="product-tag">{{ $product->Stock_Product }} en inventario · {{ $product->category }}</span>
 <h2 class="product-title">{{ $product->Nombre_Product }}</h2>
 <p class="product-desc">{{ $product->Descripcion_Product }}</p>
-<div class="product-footer">@if($product->discountPercent() > 0)
-<div class="eleven-discount-pricing"><s>${{ number_format((float) $product->Valor_Product,0,',','.') }}</s><span class="product-price">${{ number_format($product->effectivePriceCop(),0,',','.') }} COP</span><small>Ahorra {{ $product->discountPercent() }} % @if($product->Descuento_Fin) · hasta el {{ $product->Descuento_Fin->format('d/m/Y') }} @endif</small></div>
-@else<span class="product-price">${{ number_format((float) $product->Valor_Product,0,',','.') }} COP</span>@endif</div>
+<div class="product-footer">@include('partials.product-price', ['product' => $product])</div>
 </div></article>
 @empty <p class="eleven-empty">No hay productos disponibles con estos filtros.</p>
 @endforelse

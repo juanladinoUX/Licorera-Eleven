@@ -80,27 +80,23 @@ class ProductController extends Controller
             ],
             'foto_archivo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'Stock_Product' => ['required', 'integer', 'min:0', 'max:2147483647'],
+            'Stock_Minimo' => ['required', 'integer', 'min:1', 'max:1000000'],
             'Descripcion_Product' => ['nullable', 'string', 'max:256'],
             'Estado_Product' => ['sometimes', 'boolean'],
-            'Es_Sin_Alcohol' => ['sometimes', 'boolean'],
             'Descuento_Porcentaje' => ['nullable', 'integer', 'min:0', 'max:95'],
             'Descuento_Inicio' => ['nullable', 'date_format:Y-m-d'],
             'Descuento_Fin' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:Descuento_Inicio'],
             'Nombre_Promocion' => ['nullable', 'string', 'max:70'],
+            'Fecha_Vencimiento' => ['nullable', 'date_format:Y-m-d'],
         ]);
         // El campo de subida no existe en la tabla MySQL productos.
         unset($data['foto_archivo']);
         $data['Estado_Product'] = $request->boolean('Estado_Product');
-        $data['Es_Sin_Alcohol'] = $request->boolean('Es_Sin_Alcohol');
         $data['Descuento_Porcentaje'] = (int) ($data['Descuento_Porcentaje'] ?? 0);
         $data['Descuento_Inicio'] = ($data['Descuento_Inicio'] ?? null) ?: null;
         $data['Descuento_Fin'] = ($data['Descuento_Fin'] ?? null) ?: null;
         $data['Nombre_Promocion'] = trim((string) ($data['Nombre_Promocion'] ?? '')) ?: null;
-        if (!$data['Es_Sin_Alcohol'] && $data['Descuento_Porcentaje'] > 0) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'Descuento_Porcentaje' => 'Los descuentos solo se permiten en artículos marcados sin alcohol.',
-            ]);
-        }
+        $data['Fecha_Vencimiento'] = ($data['Fecha_Vencimiento'] ?? null) ?: null;
         return $data;
     }
 

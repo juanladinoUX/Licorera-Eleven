@@ -10,6 +10,11 @@
 <div class="grupo-formulario"><label for="Apellido">Apellido</label><input id="Apellido" name="Apellido" required minlength="3" maxlength="20" value="{{ old('Apellido',auth()->user()->Apellido) }}"></div>
 <div class="grupo-formulario"><label for="Correo">Correo (solo lectura)</label><input id="Correo" type="email" value="{{ auth()->user()->Correo }}" readonly></div>
 <div class="grupo-formulario"><label for="N_Documento">Documento (solo lectura)</label><input id="N_Documento" value="{{ auth()->user()->N_Documento }}" readonly></div>
+<div class="grupo-formulario"><label for="Fecha_Nacimiento">Fecha de nacimiento (solo lectura)</label><input id="Fecha_Nacimiento" value="{{ auth()->user()->Fecha_Nacimiento?->format('d/m/Y') ?? 'No registrada' }}" readonly></div>
+<div class="grupo-formulario"><label for="edad">Edad calculada (solo lectura)</label><input id="edad" value="{{ auth()->user()->edad ?? 'Sin registrar' }}" readonly></div>
+<div class="grupo-formulario"><label for="Telefono">Teléfono</label><input id="Telefono" name="Telefono" maxlength="20" type="tel" value="{{ old('Telefono',auth()->user()->Telefono) }}"></div>
+<div class="grupo-formulario"><label for="Ciudad">Ciudad</label><input id="Ciudad" name="Ciudad" maxlength="80" value="{{ old('Ciudad',auth()->user()->Ciudad) }}"></div>
+<div class="grupo-formulario"><label for="Pais_Residencia">País de residencia</label><input id="Pais_Residencia" name="Pais_Residencia" maxlength="80" value="{{ old('Pais_Residencia',auth()->user()->Pais_Residencia) }}"></div>
 <div class="grupo-formulario campo-completo"><label for="Direccion">Dirección</label><input id="Direccion" name="Direccion" required minlength="5" maxlength="50" value="{{ old('Direccion',auth()->user()->Direccion) }}"></div>
 <div class="campo-completo profile-password-heading"><h2>Cambiar contraseña (opcional)</h2><p>Para cambiarla, completa los tres campos siguientes.</p></div>
 <div class="grupo-formulario"><label for="current_password">Contraseña actual</label><input id="current_password" type="password" name="current_password" autocomplete="current-password"></div>

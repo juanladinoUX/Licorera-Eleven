@@ -25,7 +25,12 @@ class AuthController extends Controller
         $v = $request->validate([
             'Nombre' => ElevenUserValidation::nombre(),
             'Apellido' => ElevenUserValidation::nombre(),
-            'N_Documento' => ElevenUserValidation::documento(),
+            'N_Documento' => array_merge(ElevenUserValidation::documento(), [Rule::unique('usuario', 'N_Documento')]),
+            'Tipo_Documento' => ['required', Rule::in(['CC', 'CE'])],
+            'Fecha_Nacimiento' => ElevenUserValidation::fechaNacimiento(),
+            'Telefono' => ElevenUserValidation::telefono(),
+            'Ciudad' => ElevenUserValidation::ciudadPais(),
+            'Pais_Residencia' => ElevenUserValidation::ciudadPais(),
             'Correo' => ['required', 'email', 'max:50', Rule::unique('usuario', 'Correo')],
             'Direccion' => ElevenUserValidation::direccion(),
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
@@ -35,6 +40,11 @@ class AuthController extends Controller
             'Nombre' => $v['Nombre'],
             'Apellido' => $v['Apellido'],
             'N_Documento' => $v['N_Documento'],
+            'Tipo_Documento' => $v['Tipo_Documento'],
+            'Fecha_Nacimiento' => $v['Fecha_Nacimiento'],
+            'Telefono' => $v['Telefono'],
+            'Ciudad' => $v['Ciudad'],
+            'Pais_Residencia' => $v['Pais_Residencia'],
             'Correo' => $v['Correo'],
             'Direccion' => $v['Direccion'],
             'Rol_User' => 'Cliente',
@@ -83,6 +93,10 @@ class AuthController extends Controller
 
         if (!$valid) {
             return back()->withErrors(['email' => 'Correo o contraseña incorrectos o cuenta inactiva.'])->onlyInput('email');
+        }
+
+        if ($user->Fecha_Nacimiento && $user->Fecha_Nacimiento->gt(\Carbon\Carbon::today('America/Bogota')->subYears(18))) {
+            return back()->withErrors(['email' => 'El acceso a esta plataforma está reservado para mayores de 18 años.'])->onlyInput('email');
         }
 
         Auth::login($user, false);
@@ -136,12 +150,18 @@ class AuthController extends Controller
             'Nombre' => ElevenUserValidation::nombre(),
             'Apellido' => ElevenUserValidation::nombre(),
             'Direccion' => ElevenUserValidation::direccion(),
+            'Telefono' => ElevenUserValidation::telefono(false),
+            'Ciudad' => ElevenUserValidation::ciudadPais(false),
+            'Pais_Residencia' => ElevenUserValidation::ciudadPais(false),
             'current_password' => ['required_with:password'],
             'password' => ['nullable','confirmed',Password::min(8)->mixedCase()->numbers()],
         ]);
         $user->Nombre = $v['Nombre'];
         $user->Apellido = $v['Apellido'];
         $user->Direccion = $v['Direccion'];
+        $user->Telefono = $v['Telefono'] ?? null;
+        $user->Ciudad = $v['Ciudad'] ?? null;
+        $user->Pais_Residencia = $v['Pais_Residencia'] ?? null;
         if (!empty($v['password'])) {
             $current = (string) ($v['current_password'] ?? '');
             $stored = (string) $user->Contrasena;

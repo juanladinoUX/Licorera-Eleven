@@ -7,12 +7,18 @@
   <div class="ed-card-title"><span>01</span><h2>Resumen del carrito</h2></div>
   @foreach($lines as $line)
     <div class="ed-line"><img src="{{ $line['product']->imageUrl() }}" alt=""><div><h3>{{ $line['product']->Nombre_Product }}</h3>
-      <small>{{ $line['quantity'] }} {{ $line['quantity'] === 1 ? 'unidad' : 'unidades' }} × ${{ number_format($line['priceCents']/100,0,',','.') }}</small>
-      @if($line['discountPercent'] > 0)<small class="eo-discount-note">Descuento de {{ $line['discountPercent'] }} % aplicado · precio original ${{ number_format($line['originalPriceCents']/100,0,',','.') }}</small>@endif
+      <small>{{ $line['quantity'] }} {{ $line['quantity'] === 1 ? 'unidad' : 'unidades' }} ×
+        @if($line['discountPercent'] > 0)<s class="eleven-disc-old">${{ number_format($line['originalPriceCents']/100,0,',','.') }}</s> <span class="eleven-disc-new">${{ number_format($line['priceCents']/100,0,',','.') }}</span>@else ${{ number_format($line['priceCents']/100,0,',','.') }}@endif</small>
+      @if($line['discountPercent'] > 0)<small class="eo-discount-note">{{ $line['product']->Nombre_Promocion ?: 'Descuento' }} · {{ $line['discountPercent'] }} % de descuento aplicado</small>@endif
     </div><strong>${{ number_format($line['subtotalCents']/100,0,',','.') }}</strong></div>
   @endforeach
+  @php $savingsCents = collect($lines)->sum(fn ($l) => ($l['originalPriceCents'] - $l['priceCents']) * $l['quantity']); @endphp
+  @if($savingsCents > 0)
+    @include('partials.discount-styles')
+    <div class="eleven-disc-saving"><span>Ahorraste en este pedido</span><strong>${{ number_format($savingsCents/100,0,',','.') }}</strong></div>
+  @endif
   <div class="ed-total"><span>Total del pedido (COP)</span><strong>${{ number_format($totalCents/100,0,',','.') }}</strong></div>
-  <p class="ed-tip">Los precios y descuentos vigentes se verifican al registrar el pedido. Las promociones se aplican únicamente a artículos sin alcohol.</p>
+  <p class="ed-tip">El importe del pedido se calcula con los precios vigentes (incluidos los descuentos activos hoy) y las existencias disponibles.</p>
 </section>
 <section class="ed-card" data-eo-checkout>
   <div class="ed-card-title"><span>02</span><h2>Seleccionar método de pago</h2></div>
