@@ -32,3 +32,8 @@
 .recetario-fuentes a { color:#806900; text-decoration:underline; }
 @media(max-width:980px){ .recetas-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
 @media(max-width:650px){ .recetario-hero{padding-top:125px;} .recetario-toolbar{top:69px;} .recetas-grid{grid-template-columns:1fr; padding-top:35px;} .receta-imagen{height:255px;} }
+
+/* V14: filtros y estado vacío accesibles, sin romper las tarjetas. */
+.recetario-page .receta-card[hidden],.recetario-page #recetas-sin-coincidencias[hidden]{display:none!important}
+.recetario-page .recetario-toolbar {top:68px;}
+.recetario-page .receta-filtro:focus-visible,.recetario-page #buscarReceta:focus-visible{outline:3px solid #fad255;outline-offset:3px}

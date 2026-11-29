@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Compra;
 use App\Models\Receta;
 use App\Support\ElevenReportPdf;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Product;
 use App\Models\User;
@@ -32,6 +33,7 @@ class AdminController extends Controller
     {
         $filters = $this->filters($request);
         $query = $this->purchaseQuery($filters);
+        $allOrders = $this->purchaseQuery($filters)->with('usuario');
         $total = (float) (clone $query)->sum('Total_Compra');
         $purchaseCount = (clone $query)->count();
         $latestSaleDate = (clone $query)->max('Fecha_Compra');
@@ -59,12 +61,19 @@ class AdminController extends Controller
         $maxRevenue = max(1, (float) $chart->max('revenue'));
 
         $recipesReady = Schema::hasTable('recetas');
+        $countQuery = DB::table('compra')->select('ID_User')->selectRaw('COUNT(*) AS cantidad');
+        $purchasesByUser = $countQuery->groupBy('ID_User')->pluck('cantidad', 'ID_User');
+        $tiposClientes = User::query()->orderByDesc('ID_user')->limit(30)->pluck('ID_user')->mapWithKeys(function ($id) use ($purchasesByUser) {
+            $count = (int) ($purchasesByUser[$id] ?? 0);
+            return [$id => $count === 0 ? 'Nuevo' : ($count <= 2 ? 'Ocasional' : ($count <= 5 ? 'Habitual' : 'Frecuente'))];
+        })->all();
         return view('admin.dashboard', [
             'recipesReady' => $recipesReady,
             'recipes' => $recipesReady ? Receta::orderByDesc('ID_Receta')->get() : collect(),
             'products' => Product::query()->orderByDesc('ID_Product')->limit(30)->get(),
             'users' => User::query()->orderByDesc('ID_user')->limit(30)->get(),
-            'orders' => (clone $query)->with('usuario')->orderByDesc('Fecha_Compra')->orderByDesc('ID_Compra')->limit(25)->get(),
+            'tiposClientes' => $tiposClientes,
+            'orders' => $allOrders->orderByDesc('Fecha_Compra')->orderByDesc('ID_Compra')->limit(80)->get(),
             'totalSales' => $total,
             'purchaseCount' => $purchaseCount,
             'avgSale' => $purchaseCount > 0 ? $total / $purchaseCount : 0,
@@ -94,7 +103,7 @@ class AdminController extends Controller
         return response()->streamDownload(function () use ($filters) {
             $out = fopen('php://output', 'wb');
             fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['ID compra','Fecha','ID usuario','Nombre usuario','Correo usuario','Total COP'], ';');
+            fputcsv($out, ['ID compra','Fecha','ID usuario','Nombre usuario','Correo usuario','Total COP','Método de pago','Referencia','Estado del pago'], ';');
             foreach ($this->purchaseQuery($filters)->with('usuario')->orderBy('ID_Compra')->cursor() as $order) {
                 fputcsv($out, [
                     $order->ID_Compra,
@@ -103,6 +112,9 @@ class AdminController extends Controller
                     $this->excelCell(trim(($order->usuario?->Nombre ?? '').' '.($order->usuario?->Apellido ?? ''))),
                     $this->excelCell($order->usuario?->Correo ?? ''),
                     number_format((float) $order->Total_Compra, 2, '.', ''),
+                    $order->payment_method_label,
+                    $this->excelCell($order->Referencia_Pedido ?? ''),
+                    $order->payment_status_label,
                 ], ';');
             }
             fclose($out);
@@ -141,14 +153,15 @@ class AdminController extends Controller
             trim(($o->usuario?->Nombre ?? 'Sin usuario').' '.($o->usuario?->Apellido ?? '')),
             $o->usuario?->Correo ?? '-',
             '$'.number_format((float) $o->Total_Compra, 0, ',', '.'),
+            $o->payment_method_label,
         ])->all();
         $period = ($filters['desde'] ?? 'Inicio').' a '.($filters['hasta'] ?? 'Hoy');
         $pdf = ElevenReportPdf::build('Compras registradas', 'Datos de la tabla compra · Periodo: '.$period, [
-            ['label'=>'ID','width'=>42], ['label'=>'Fecha','width'=>72], ['label'=>'Usuario','width'=>140],
-            ['label'=>'Correo','width'=>146], ['label'=>'Valor COP','width'=>99],
+            ['label'=>'ID','width'=>34], ['label'=>'Fecha','width'=>61], ['label'=>'Usuario','width'=>112],
+            ['label'=>'Correo','width'=>143], ['label'=>'Valor COP','width'=>80], ['label'=>'Medio','width'=>69],
         ], $rows, [
             'Compras: '.$orders->count(),
-            'Total: $'.number_format((float)$orders->sum('Total_Compra'),0,',','.'),
+            'Total registrado: $'.number_format((float)$orders->sum('Total_Compra'),0,',','.'),
         ]);
         return response($pdf, 200, [
             'Content-Type'=>'application/pdf',

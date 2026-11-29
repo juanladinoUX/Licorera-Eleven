@@ -14,16 +14,38 @@ class Product extends Model
     protected $fillable = [
         'Nombre_Product', 'Valor_Product', 'Foto_Product',
         'Stock_Product', 'Descripcion_Product', 'Estado_Product',
+        'Es_Sin_Alcohol', 'Descuento_Porcentaje',
+        'Descuento_Inicio', 'Descuento_Fin', 'Nombre_Promocion',
     ];
-    protected $casts = ['Valor_Product' => 'decimal:2', 'Estado_Product' => 'boolean', 'Stock_Product' => 'integer'];
+    protected $casts = ['Valor_Product' => 'decimal:2', 'Estado_Product' => 'boolean', 'Stock_Product' => 'integer', 'Es_Sin_Alcohol' => 'boolean', 'Descuento_Porcentaje' => 'integer', 'Descuento_Inicio' => 'date:Y-m-d', 'Descuento_Fin' => 'date:Y-m-d'];
 
     public function scopeAvailable($query)
     {
         return $query->where('Estado_Product', 1)->where('Stock_Product', '>', 0);
     }
 
+    public function discountPercent(): int
+    {
+        $percent = (int) ($this->Descuento_Porcentaje ?? 0);
+        if (!$this->Es_Sin_Alcohol || $percent < 1 || $percent > 95) return 0;
+
+        // Ventanas de vigencia inclusivas, con fecha local colombiana.
+        // Si se deja alguna fecha vacía, no existe límite por ese extremo.
+        $today = \Carbon\Carbon::today('America/Bogota')->toDateString();
+        if ($this->Descuento_Inicio && $today < $this->Descuento_Inicio->format('Y-m-d')) return 0;
+        if ($this->Descuento_Fin && $today > $this->Descuento_Fin->format('Y-m-d')) return 0;
+        return $percent;
+    }
+
+    public function effectivePriceCop(): int
+    {
+        $base = max(0, (int) round((float) $this->Valor_Product));
+        return (int) round($base * (100 - $this->discountPercent()) / 100);
+    }
+
     public function getCategoryAttribute(): string
     {
+        if ($this->Es_Sin_Alcohol) return 'Sin alcohol';
         $name = Str::lower((string) $this->Nombre_Product);
         if (Str::contains($name, ['aguardiente'])) return 'Aguardiente';
         if (Str::contains($name, ['whisky', 'whiskey', 'johnnie'])) return 'Whisky';

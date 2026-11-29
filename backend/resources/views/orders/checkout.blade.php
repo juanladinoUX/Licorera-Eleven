@@ -1,34 +1,62 @@
 @extends('orders.layout')
-@section('title','Finalizar compra de prueba')
+@section('title','Finalizar pedido')
 @section('content')
-<div class="ed-pagehead"><div><span class="ed-kicker">PASO 1 DE 2 · RESUMEN</span><h1>Finalizar compra</h1><p>Comprueba cantidades e importes del ejercicio antes de confirmar.</p></div><span class="ed-tag">Modo académico</span></div>
+<div class="ed-pagehead"><div><span class="ed-kicker">FINALIZAR PEDIDO</span><h1>Revisar y confirmar</h1><p>Consulta el resumen, elige un método de pago y registra tu pedido.</p></div><span class="ed-tag">Resumen y pago</span></div>
 <div class="ed-columns">
-<section class="ed-card"><div class="ed-card-title"><span>01</span><h2>Resumen de tu carrito</h2></div>
-@foreach($lines as $line)
-<div class="ed-line"><img src="{{ $line['product']->imageUrl() }}" alt=""><div><h3>{{ $line['product']->Nombre_Product }}</h3><small>{{ $line['quantity'] }} {{ $line['quantity'] === 1 ? 'unidad' : 'unidades' }} × ${{ number_format($line['priceCents']/100,0,',','.') }}</small></div><strong>${{ number_format($line['subtotalCents']/100,0,',','.') }}</strong></div>
-@endforeach
-<div class="ed-total"><span>Total de la práctica (COP)</span><strong>${{ number_format($totalCents/100,0,',','.') }}</strong></div>
-<p class="ed-tip">Los importes se calculan desde la base de datos. Al confirmar, las tablas originales <code>compra</code> y <code>product_compra</code> registrarán el ejercicio. El trigger existente actualizará el inventario de práctica.</p>
+<section class="ed-card">
+  <div class="ed-card-title"><span>01</span><h2>Resumen del carrito</h2></div>
+  @foreach($lines as $line)
+    <div class="ed-line"><img src="{{ $line['product']->imageUrl() }}" alt=""><div><h3>{{ $line['product']->Nombre_Product }}</h3>
+      <small>{{ $line['quantity'] }} {{ $line['quantity'] === 1 ? 'unidad' : 'unidades' }} × ${{ number_format($line['priceCents']/100,0,',','.') }}</small>
+      @if($line['discountPercent'] > 0)<small class="eo-discount-note">Descuento de {{ $line['discountPercent'] }} % aplicado · precio original ${{ number_format($line['originalPriceCents']/100,0,',','.') }}</small>@endif
+    </div><strong>${{ number_format($line['subtotalCents']/100,0,',','.') }}</strong></div>
+  @endforeach
+  <div class="ed-total"><span>Total del pedido (COP)</span><strong>${{ number_format($totalCents/100,0,',','.') }}</strong></div>
+  <p class="ed-tip">Los precios y descuentos vigentes se verifican al registrar el pedido. Las promociones se aplican únicamente a artículos sin alcohol.</p>
 </section>
-<section class="ed-card"><div class="ed-card-title"><span>02</span><h2>Confirmación de prueba</h2></div>
-<div class="ed-details"><div><span>Cliente</span><strong>{{ auth()->user()->Nombre }} {{ auth()->user()->Apellido }}</strong></div><div><span>Correo</span><strong>{{ auth()->user()->Correo }}</strong></div></div>
-<div class="eo-card-visual" aria-label="Diseño ilustrativo de tarjeta, no admite datos financieros">
-<span class="eo-card-label">ELEVEN • TARJETA DE PRUEBA</span><span class="eo-card-chip">▦</span>
-<strong>•••• &nbsp; •••• &nbsp; •••• &nbsp; 4242</strong>
-<span class="eo-card-foot"><span>INTERFAZ ILUSTRATIVA</span><span>NO USAR TARJETAS REALES</span></span>
-</div>
-<form method="POST" action="{{ route('orders.confirm') }}" id="ed-confirm-form">
-@csrf
-<input type="hidden" name="nonce" value="{{ session('eleven_order_nonce') }}">
-<fieldset class="eo-fieldset"><legend class="ed-label">Forma de pago representada</legend>
-<label class="ed-option"><input type="radio" name="medio_prueba" value="tarjeta_prueba" {{ old('medio_prueba','tarjeta_prueba') === 'tarjeta_prueba' ? 'checked' : '' }}><span class="ed-option-icon">▣</span><span><strong>Tarjeta ficticia</strong><small>Solo representación visual; no se captura número ni CVV</small></span></label>
-<label class="ed-option"><input type="radio" name="medio_prueba" value="transferencia_prueba" {{ old('medio_prueba') === 'transferencia_prueba' ? 'checked' : '' }}><span class="ed-option-icon">⇄</span><span><strong>Transferencia ficticia</strong><small>Sin bancos, pasarela o pagos reales</small></span></label>
-</fieldset>
-<label class="ed-consent"><input type="checkbox" name="confirmacion_academica" value="1" required><span>Confirmo que estoy registrando una <strong>operación académica</strong> en la base de datos y que no existe ningún pago ni entrega real.</span></label>
-<button type="submit" class="ed-button ed-button-gold" id="ed-submit">Confirmar registro <span>→</span></button>
-<a class="ed-back" href="{{ route('products.index') }}">← Volver al catálogo</a>
-</form>
+<section class="ed-card" data-eo-checkout>
+  <div class="ed-card-title"><span>02</span><h2>Seleccionar método de pago</h2></div>
+  <div class="ed-details"><div><span>Cliente</span><strong>{{ auth()->user()->Nombre }} {{ auth()->user()->Apellido }}</strong></div><div><span>Correo</span><strong>{{ auth()->user()->Correo }}</strong></div></div>
+  <div class="eo-card-visual" aria-label="Vista previa de tarjeta">
+    <span class="eo-card-label">ELEVEN · CHECKOUT</span><span class="eo-card-chip">▦</span>
+    <strong data-eo-card-preview>•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</strong>
+    <span class="eo-card-foot"><span data-eo-card-name>DATOS DE TARJETA</span><span data-eo-card-expiry>MM/AA</span></span>
+  </div>
+  <form method="POST" action="{{ route('orders.confirm') }}" id="ed-confirm-form" autocomplete="off" novalidate>
+    @csrf
+    <input type="hidden" name="nonce" value="{{ session('eleven_order_nonce') }}">
+    <input type="hidden" name="formato_validado" value="" id="eo-form-validation">
+    <fieldset class="eo-fieldset"><legend class="ed-label">Método de pago</legend>
+      <label class="ed-option"><input type="radio" name="medio_pago" value="tarjeta" @checked(old('medio_pago', 'tarjeta') === 'tarjeta')><span class="ed-option-icon">▣</span><span><strong>Tarjeta de crédito / débito</strong><small>Crédito o débito</small></span></label>
+      <label class="ed-option"><input type="radio" name="medio_pago" value="transferencia" @checked(old('medio_pago') === 'transferencia')><span class="ed-option-icon">⇄</span><span><strong>Nequi / transferencia</strong><small>Pago mediante transferencia</small></span></label>
+      <label class="ed-option"><input type="radio" name="medio_pago" value="efectivo" @checked(old('medio_pago') === 'efectivo')><span class="ed-option-icon">＄</span><span><strong>Efectivo</strong><small>Pago contra entrega</small></span></label>
+    </fieldset>
+
+    <div class="eo-payment-panel" data-eo-method="tarjeta">
+      <div class="eo-panel-title"><strong>Datos de tarjeta</strong></div>
+      <label class="eo-field">Nombre del titular<input type="text" id="eo-card-holder" maxlength="70" placeholder="Nombre Apellido" autocomplete="off" data-eo-sensitive></label>
+      <label class="eo-field">Número de tarjeta<input type="text" id="eo-card-number" inputmode="numeric" maxlength="23" placeholder="0000 0000 0000 0000" autocomplete="off" data-eo-sensitive></label>
+      <div class="eo-field-row">
+        <label class="eo-field">Fecha de vencimiento<input type="text" id="eo-expiry" inputmode="numeric" maxlength="5" placeholder="MM/AA" autocomplete="off" data-eo-sensitive></label>
+        <label class="eo-field">Código de seguridad<input type="password" id="eo-cvv" inputmode="numeric" maxlength="4" placeholder="CVV" autocomplete="off" data-eo-sensitive></label>
+      </div>
+    </div>
+    <div class="eo-payment-panel" data-eo-method="transferencia" hidden>
+      <div class="eo-panel-title"><strong>Nequi / transferencia bancaria</strong></div>
+      <label class="eo-field">Número móvil <input type="text" id="eo-phone" inputmode="numeric" maxlength="10" placeholder="3000000000" autocomplete="off" data-eo-sensitive></label>
+      <label class="eo-field">Referencia de transferencia<input type="text" id="eo-transfer-reference" maxlength="20" placeholder="Referencia del movimiento" autocomplete="off"></label>
+      <p class="eo-data-warning">Nunca compartas contraseñas ni códigos de acceso a Nequi. La transferencia deberá verificarse con el proveedor.</p>
+    </div>
+    <div class="eo-payment-panel" data-eo-method="efectivo" hidden>
+      <p class="eo-cash-info">El pago en efectivo se verificará al recibir el importe correspondiente.</p>
+    </div>
+    <p id="eo-checkout-validation-message" class="eo-feedback" role="alert" aria-live="polite" hidden></p>
+    <label class="ed-consent"><input type="checkbox" name="confirmacion_pedido" value="1" id="eo-confirm" required><span>Confirmo que he revisado mi pedido y que soy mayor de edad</span></label>
+    <p class="eo-payment-notice">Los pagos en línea aún no están habilitados. Tu pedido quedará pendiente de confirmación; no introduzcas datos bancarios reales.</p>
+    <button type="submit" class="ed-button ed-button-gold" id="ed-submit">Registrar pedido<span>→</span></button>
+    <a class="ed-back" href="{{ route('products.index') }}">← Volver al catálogo</a>
+  </form>
 </section>
 </div>
-<script>document.getElementById('ed-confirm-form').addEventListener('submit',function(){const b=document.getElementById('ed-submit');b.disabled=true;b.textContent='Registrando en MySQL…';});</script>
+<script src="{{ asset('java/eleven-payment.js') }}" defer></script>
 @endsection

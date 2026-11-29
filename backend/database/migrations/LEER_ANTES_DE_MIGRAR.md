@@ -1,8 +1,21 @@
-# Esquema legado
+# Base existente: `proyecto` (MariaDB/MySQL)
 
-Tu archivo original `proyecto.sql` ya contiene `usuario`, `productos`, `compra`, `product_compra`, `auditoria_correos`, vistas y triggers. En esta versión NO se crean tablas en migrations ni se reemplazan por `users`, `products` u `orders`. No necesitas ejecutar `php artisan migrate`.
+No se vuelve a importar `proyecto.sql` en una base con datos. Las tablas
+legadas `usuario`, `productos`, `compra` y `product_compra` ya existen.
 
-Importa tu `proyecto.sql` con phpMyAdmin antes de usar las pantallas que consultan la BD. La importación del archivo original incluye DROP TABLE; nunca la ejecutes sobre una base con datos nuevos sin una copia de seguridad.
+**V15:** ejecuta `php artisan migrate` una vez desde la carpeta del proyecto
+con MySQL/XAMPP iniciado y `.env` configurado. Las migraciones
+pendientes agregan columnas a `productos` y `compra`, y una bebida sin alcohol
+con descuento. NO crean una tabla nueva de ventas ni de anulaciones.
 
+La migración `2026_11_25_000005_remove_compra_anulaciones` elimina la tabla
+de anulaciones de la versión anterior **solo si está vacía**; si contiene
+registros, aborta para que revises primero esos datos. La migración antigua
+que la creaba ya no forma parte de este paquete.
 
-V9: NO se necesitan migraciones para compras: se usan las tablas originales `compra` y `product_compra`. La migración de `compra_demo` de v8 ya no está incluida.
+No uses `php artisan migrate:fresh` ni `php artisan db:wipe`: destruirían
+las tablas existentes.
+
+## V16
+
+La migración `2026_11_25_000007_promotion_dates_and_payment_status.php` agrega las fechas y nombre de promoción, el estado del pago y actualiza los nombres de las columnas de medio y referencia. No elimina compras ni detalles. Revisa `CAMBIOS_V16.md` antes de ejecutar `php artisan migrate`.

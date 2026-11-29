@@ -6,7 +6,9 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminUserController;
-use App\Http\Controllers\CompraAcademicaController;
+use App\Http\Controllers\AdminRecipeController;
+use App\Http\Controllers\AdminPurchaseDeleteController;
+use App\Http\Controllers\CompraController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -29,25 +31,33 @@ Route::middleware('auth')->group(function () {
     Route::get('/perfil', [AuthController::class, 'profile'])->name('profile');
     Route::put('/perfil', [AuthController::class, 'updateProfile'])->name('profile.update');
 
-    // Práctica académica sobre compra y product_compra; sin tarjeta real ni cobros.
-    Route::post('/compras/preparar', [CompraAcademicaController::class, 'prepare'])->middleware('throttle:20,1')->name('orders.prepare');
-    Route::get('/compras/finalizar', [CompraAcademicaController::class, 'checkout'])->name('orders.checkout');
-    Route::post('/compras/confirmar', [CompraAcademicaController::class, 'confirm'])->middleware('throttle:5,1')->block(10,10)->name('orders.confirm');
-    Route::get('/mis-compras', [CompraAcademicaController::class, 'index'])->name('orders.index');
-    Route::get('/mis-compras/{order}', [CompraAcademicaController::class, 'show'])->name('orders.show');
-    Route::get('/mis-compras/{order}/comprobante', [CompraAcademicaController::class, 'receipt'])->name('orders.receipt');
+    // Registro de pedidos; no procesa pagos bancarios.
+    Route::post('/compras/preparar', [CompraController::class, 'prepare'])->middleware('throttle:20,1')->name('orders.prepare');
+    Route::get('/compras/finalizar', [CompraController::class, 'checkout'])->name('orders.checkout');
+    Route::post('/compras/confirmar', [CompraController::class, 'confirm'])->middleware('throttle:5,1')->block(10,10)->name('orders.confirm');
+    Route::get('/mis-compras', [CompraController::class, 'index'])->name('orders.index');
+    Route::get('/mis-compras/{order}', [CompraController::class, 'show'])->name('orders.show');
+    Route::get('/mis-compras/{order}/comprobante', [CompraController::class, 'receipt'])->name('orders.receipt');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:manage-store'])->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/reportes/compras.csv', [AdminController::class, 'exportPurchases'])->name('reports.purchases');
     Route::get('/reportes/usuarios.csv', [AdminController::class, 'exportUsers'])->name('reports.users');
+    Route::get('/reportes/compras.pdf', [AdminController::class, 'exportPurchasesPdf'])->name('reports.purchases.pdf');
+    Route::get('/reportes/usuarios.pdf', [AdminController::class, 'exportUsersPdf'])->name('reports.users.pdf');
+    Route::delete('/ventas/{purchase}', [AdminPurchaseDeleteController::class, 'destroy'])->whereNumber('purchase')->middleware('throttle:3,10')->name('sales.destroy');
+    Route::get('/recetario/crear', [AdminRecipeController::class, 'create'])->name('recipes.create');
+    Route::post('/recetario', [AdminRecipeController::class, 'store'])->name('recipes.store');
+    Route::get('/recetario/{recipe}/editar', [AdminRecipeController::class, 'edit'])->name('recipes.edit');
+    Route::put('/recetario/{recipe}', [AdminRecipeController::class, 'update'])->name('recipes.update');
+    Route::patch('/recetario/{recipe}/estado', [AdminRecipeController::class, 'toggle'])->name('recipes.toggle');
+    Route::delete('/recetario/{recipe}', [AdminRecipeController::class, 'destroy'])->name('recipes.destroy');
     Route::get('/usuarios/crear', [AdminUserController::class, 'create'])->name('users.create');
     Route::post('/usuarios', [AdminUserController::class, 'store'])->name('users.store');
     Route::get('/usuarios/{user}/editar', [AdminUserController::class, 'edit'])->name('users.edit');
     Route::put('/usuarios/{user}', [AdminUserController::class, 'update'])->name('users.update');
     Route::patch('/usuarios/{user}/estado', [AdminUserController::class, 'toggle'])->name('users.toggle');
-    Route::delete('/usuarios/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
     Route::get('/productos/crear', [ProductController::class, 'create'])->name('products.create');
     Route::post('/productos', [ProductController::class, 'store'])->name('products.store');
     Route::get('/productos/{product}/editar', [ProductController::class, 'edit'])->name('products.edit');
@@ -55,4 +65,4 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'can:manage-store'])
     Route::patch('/productos/{product}/estado', [ProductController::class, 'toggle'])->name('products.toggle');
 });
 
-// Todos los registros académicos se guardan en las tablas originales compra y product_compra.
+// Los pedidos y sus detalles usan las tablas originales compra y product_compra.

@@ -1,0 +1,15 @@
+/* Estilos del formulario de pago. Datos sensibles no se envían al servidor. */
+.eo-payment-panel{margin-top:14px;padding:18px;border:1px solid #e9d8c6;border-radius:14px;background:#fff9ef}
+.eo-payment-panel[hidden],.eo-card-visual[hidden],.eo-feedback[hidden]{display:none!important}
+.eo-panel-title{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px;font-size:13px}
+.eo-panel-title>button{border:1px solid #bd9c60;color:#512438;background:#fff;border-radius:25px;padding:7px 12px;font:700 11px Montserrat,Arial,sans-serif;cursor:pointer}
+.eo-field{display:flex;flex-direction:column;gap:7px;margin:0 0 13px;font-size:11px;font-weight:700;color:#624b52}
+.eo-field input,.dash-cancel-form input:not([type=checkbox]){display:block;width:100%;min-width:0;background:#fff;border:1px solid #dcbfa7;border-radius:10px;padding:11px 12px;font-size:13px;color:#3b2130;font-family:inherit;outline-color:#b9824b}
+.eo-field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.eo-data-warning{font-size:10px;color:#725862;line-height:1.7;margin:5px 0 0}
+.eo-cash-info{color:#593a4b;font-size:12px;line-height:1.8}
+.eo-discount-note{display:block;color:#317647!important;font-weight:800;margin-top:5px}
+.eo-feedback{border-radius:10px;padding:10px;margin:12px 0 0;background:#fff0ee;border:1px solid #eaa79e;color:#8c2d37;font-size:11px;font-weight:700}
+@media(max-width:460px){.eo-field-row{grid-template-columns:1fr}}
+
+.eo-payment-notice{margin:14px 0 18px;padding:11px 13px;border-left:3px solid #aa7c30;background:#fff9ef;color:#654d3d;font-size:11px;line-height:1.7;border-radius:4px 10px 10px 4px}

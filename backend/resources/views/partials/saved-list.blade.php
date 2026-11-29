@@ -1,6 +1,6 @@
 @auth
     @if(auth()->user()->Rol_User === 'Cliente' && (bool) auth()->user()->estado)
-        {{-- Lista del navegador conectada a un ejercicio académico en MySQL, sin cobros reales. --}}
+        {{-- Carrito vinculado al registro de pedidos en MySQL. --}}
         <div class="eleven-list-root" data-eleven-list-root
              data-storage-user="{{ (int) auth()->id() }}"
              data-placeholder="{{ asset('imgs/catalogo-placeholder.svg') }}"
@@ -10,7 +10,7 @@
                     <div>
                         <span class="eleven-list-eyebrow">ELEVEN · CATÁLOGO</span>
                         <h2 id="eleven-list-title">Mi carrito <span aria-hidden="true">✦</span></h2>
-                        <p>Artículos seleccionados para la práctica</p>
+                        <p>Artículos seleccionados</p>
                     </div>
                     <button type="button" class="eleven-list-close" data-list-close aria-label="Cerrar mi lista">
                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -28,7 +28,7 @@
                     </form>
                     <a href="{{ route('orders.index') }}" class="eleven-demo-history"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Mis compras</a>
                     <button type="button" class="eleven-list-clear" data-list-clear>Vaciar lista</button>
-                    <p>Proyecto académico: registra operaciones de prueba, sin pagos ni entregas reales. Nunca ingreses datos de tarjeta.</p>
+                    <p>Los pedidos requieren confirmación. No introduzcas datos bancarios reales mientras el pago en línea no esté habilitado.</p>
                 </div>
             </div>
             <button type="button" class="eleven-list-fab" data-list-toggle

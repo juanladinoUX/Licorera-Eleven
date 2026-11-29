@@ -12,17 +12,17 @@
 <link rel="stylesheet" href="{{ asset('css/eleven-premium.css') }}">
 <link rel="stylesheet" href="{{ asset('css/laravel-eleven.css') }}">
 <link rel="stylesheet" href="{{ asset('css/eleven-fixes.css') }}">
-<link rel="stylesheet" href="{{ asset('css/eleven-demo.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eleven-checkout-theme.css') }}">
 <link rel="stylesheet" href="{{ asset('css/eleven-orders.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eleven-payment.css') }}">
 </head>
 <body class="ed-body">
 @include('partials.navbar')
 <main class="ed-shell ed-main">
-<div class="ed-banner"><span class="ed-dot"></span><strong>PROYECTO ACADÉMICO · ENTORNO DE PRUEBAS</strong><span>Sin pagos bancarios, envíos ni entregas reales.</span></div>
 @if($errors->any())<div class="ed-feedback error" role="alert"><strong>Revisa estos datos:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
 @if(session('order_error'))<div class="ed-feedback error" role="alert">{{ session('order_error') }}</div>@endif
 @yield('content')
 </main>
-<footer class="ed-footer"><div class="ed-shell">ELEVEN · Proyecto académico SENA · Comprobantes sin validez comercial ni fiscal</div></footer>
+<footer class="ed-footer"><div class="ed-shell">ELEVEN · Pedidos y atención al cliente</div></footer>
 <script src="{{ asset('java/script.js') }}" defer></script>
 </body></html>

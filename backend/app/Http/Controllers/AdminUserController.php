@@ -77,14 +77,4 @@ class AdminUserController extends Controller
         return back()->with('success', 'Estado actualizado.');
     }
 
-    public function destroy(Request $request, User $user)
-    {
-        if ($request->user()->is($user)) return back()->withErrors(['usuario' => 'No puedes eliminar tu propia cuenta.']);
-        $this->ensureNotLastAdmin($user, ['estado' => 0]);
-        if ($user->compras()->exists() || \App\Models\AuditoriaCorreo::where('id_usuario', $user->ID_user)->exists()) {
-            return back()->withErrors(['usuario' => 'Este usuario tiene compras o auditorías asociadas. Desactívalo para conservar el historial.']);
-        }
-        $user->delete();
-        return redirect()->route('admin.dashboard', ['panel'=>'usuarios'])->with('success', 'Usuario eliminado.');
-    }
 }

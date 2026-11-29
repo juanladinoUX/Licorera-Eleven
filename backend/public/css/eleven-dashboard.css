@@ -29,3 +29,16 @@
 .dash-recipe-preview{display:flex;align-items:center;gap:18px;border-radius:14px;background:#fff8ec;padding:14px;border:1px solid #f2e4c4}
 .dash-recipe-preview img{width:82px;height:85px;object-fit:contain;background:white;border-radius:12px}
 .dash-recipe-preview span{font-size:12px;color:#795f54}
+
+/* V14: etiqueta de tipo de cliente calculada desde la base existente. */
+.dash-customer-type{display:inline-flex;align-items:center;white-space:nowrap;background:#fff3da;color:#653142;border:1px solid #ead8b6;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800}
+
+/* V14: anulación administrativa contextual. */
+.dash-cancel-details{min-width:195px;max-width:285px} .dash-cancel-details summary{cursor:pointer;font-size:12px;font-weight:800;color:#893D4B;list-style:revert}
+.dash-cancel-form{margin-top:10px;display:grid;gap:10px;padding:12px;background:#fff9ec;border-radius:12px;border:1px solid #ead8bf;white-space:normal}
+.dash-cancel-form label{font-size:11px;font-weight:700;color:#583841;display:grid;gap:6px} .dash-cancel-form textarea{width:100%;min-width:160px;box-sizing:border-box;border:1px solid #dccab9;border-radius:8px;padding:8px;font:inherit;resize:vertical}
+.dash-cancel-form .dash-cancel-confirm{display:flex;align-items:flex-start;gap:7px}.dash-cancel-form .dash-cancel-confirm input{margin-top:3px}
+
+/* V15: confirmación reforzada para borrados administrativos excepcionales. */
+.dash-cancel-form input:not([type="checkbox"]){width:100%;min-width:150px;box-sizing:border-box;border:1px solid #dccab9;border-radius:8px;padding:9px;font:inherit;color:#3a2330;background:#fff}
+.dash-cancel-form button.danger{color:#a02c42;border-color:#dda4b0}

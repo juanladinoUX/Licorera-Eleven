@@ -20,6 +20,7 @@
     <link rel='stylesheet' href="{{ asset('css/eleven-info.css') }}">
     <link rel='stylesheet' href="{{ asset('css/eleven-list.css') }}">
 <link rel="stylesheet" href="{{ asset('css/eleven-catalog-display.css') }}">
+<link rel="stylesheet" href="{{ asset('css/eleven-promo.css') }}">
 <link rel="stylesheet" href="{{ asset('css/eleven-transition.css') }}">
 </head>
 
@@ -81,23 +82,25 @@
             </div>
 
             @unless($databaseReady)
-                <p class="eleven-alert" role="status">Vista de demostración: importa <code>proyecto.sql</code> en MySQL para mostrar los productos reales.</p>
+                <p class="eleven-alert" role="status">No es posible cargar los productos en este momento. Revisa la conexión a MySQL.</p>
             @endunless
             <div class="product-grid" id="home-product-grid">
                 @forelse($products as $product)
                     <article class="product-card">
-                        <div class="product-img"><img src="{{ $product->imageUrl() }}" alt="{{ $product->Nombre_Product }}">@include('partials.catalog-save-button', ['product' => $product])</div>
+                        <div class="product-img">@if($product->discountPercent() > 0)<span class="eleven-discount-badge">-{{ $product->discountPercent() }} %</span>@endif<img src="{{ $product->imageUrl() }}" alt="{{ $product->Nombre_Product }}">@include('partials.catalog-save-button', ['product' => $product])</div>
                         <div class="product-info">
                             <span class="product-tag">{{ $product->category }}</span>
                             <h3 class="product-title">{{ $product->Nombre_Product }}</h3>
                             <p class="product-desc">{{ $product->Descripcion_Product }}</p>
-                            <div class="product-footer"><span class="product-price">${{ number_format($product->Valor_Product, 0, ',', '.') }}</span></div>
+                            <div class="product-footer">@if($product->discountPercent() > 0)
+                                <div class="eleven-discount-pricing"><s>${{ number_format((float) $product->Valor_Product,0,',','.') }}</s><span class="product-price">${{ number_format($product->effectivePriceCop(),0,',','.') }} COP</span><small>{{ $product->Nombre_Promocion ?: 'Promoción vigente' }}</small></div>
+                                @else<span class="product-price">${{ number_format($product->Valor_Product, 0, ',', '.') }} COP</span>@endif</div>
                         </div>
                     </article>
                 @empty
-                    <article class="product-card"><div class="product-img"><img src="{{ asset('imgs/stella.jpg') }}" alt="Ejemplo de estilo visual Eleven"></div><div class="product-info"><span class="product-tag">Ejemplo visual</span><h3 class="product-title">Catálogo Eleven</h3><p class="product-desc">Conecta MySQL para consultar el inventario real.</p></div></article>
-                    <article class="product-card"><div class="product-img"><img src="{{ asset('imgs/cerveza alemana.jpeg') }}" alt="Ejemplo de imagen de catálogo"></div><div class="product-info"><span class="product-tag">Ejemplo visual</span><h3 class="product-title">Diseño original</h3><p class="product-desc">Conservamos los estilos CSS que ya tenías.</p></div></article>
-                    <article class="product-card"><div class="product-img"><img src="{{ asset('imgs/Eleven1.png') }}" alt="Ejemplo de imagen Eleven"></div><div class="product-info"><span class="product-tag">Ejemplo visual</span><h3 class="product-title">Laravel y MySQL</h3><p class="product-desc">La demostración permite guardar productos para practicar el flujo de compra.</p></div></article>
+                    <article class="product-card"><div class="product-img"><img src="{{ asset('imgs/stella.jpg') }}" alt="Vista del catálogo Eleven"></div><div class="product-info"><span class="product-tag">Colección Eleven</span><h3 class="product-title">Catálogo Eleven</h3><p class="product-desc">Conecta MySQL para consultar el inventario real.</p></div></article>
+                    <article class="product-card"><div class="product-img"><img src="{{ asset('imgs/cerveza alemana.jpeg') }}" alt="Vista del catálogo"></div><div class="product-info"><span class="product-tag">Colección Eleven</span><h3 class="product-title">Diseño original</h3><p class="product-desc">Conservamos los estilos CSS que ya tenías.</p></div></article>
+                    <article class="product-card"><div class="product-img"><img src="{{ asset('imgs/Eleven1.png') }}" alt="Ejemplo de imagen Eleven"></div><div class="product-info"><span class="product-tag">Colección Eleven</span><h3 class="product-title">Laravel y MySQL</h3><p class="product-desc">Explora los productos disponibles y guárdalos en tu lista.</p></div></article>
                 @endforelse
             </div>
         </div>
@@ -109,10 +112,10 @@
             <div class="delivery-copy">
                 <p class="section-subtitle">ELEVEN A TU PUERTA</p>
                 <h2 class="section-title" id="delivery-title">Domicilios pensados para ti</h2>
-                <p class="section-desc">Esta sección conserva el diseño original. En la versión académica se muestra el catálogo, pero no se reciben pedidos ni pagos.</p>
+                <p class="section-desc">Consulta las opciones de entrega y disponibilidad para tu dirección.</p>
                 <div class="delivery-benefits">
                     <div><span><i class="fa-solid fa-location-dot"></i></span><div><strong>Dirección completa</strong><small>Agrega dirección, barrio y localidad para orientar la entrega.</small></div></div>
-                    <div><span><i class="fa-solid fa-credit-card"></i></span><div><strong>Opciones de pago</strong><small>Los métodos de pago todavía no están implementados.</small></div></div>
+                    <div><span><i class="fa-solid fa-credit-card"></i></span><div><strong>Opciones de pago</strong><small>El pago en línea estará disponible cuando se active una pasarela segura.</small></div></div>
                     <div><span><i class="fa-solid fa-user-shield"></i></span><div><strong>Entrega responsable</strong><small>La entrega de bebidas alcohólicas es únicamente para mayores de 18 años.</small></div></div>
                 </div>
                 <a href="{{ route('products.index') }}" class="btn btn-primary"><i class="fa-solid fa-bottle-droplet"></i> Elegir productos</a>
@@ -120,9 +123,9 @@
             <div class="delivery-feature-card">
                 <div class="delivery-feature-icon"><i class="fa-solid fa-motorcycle"></i></div>
                 <p class="delivery-kicker">SERVICIO DE DOMICILIO</p>
-                <h3>Una experiencia de catálogo.</h3>
+                <h3>Eleven a tu alcance.</h3>
                 <p>La disponibilidad y el costo de envío se confirman según la dirección antes de coordinar el pedido.</p>
-                <div class="delivery-note"><i class="fa-solid fa-circle-info"></i> Esta versión es una demostración local y no envía pedidos reales.</div>
+                <div class="delivery-note"><i class="fa-solid fa-circle-info"></i> La disponibilidad, el pago y la entrega requieren confirmación.</div>
             </div>
         </div>
     </section>
