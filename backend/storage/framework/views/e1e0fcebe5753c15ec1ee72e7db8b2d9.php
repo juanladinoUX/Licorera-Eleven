@@ -1,0 +1,31 @@
+<?php $__env->startSection('title','Compra #'.$order->ID_Compra); ?>
+<?php $__env->startSection('content'); ?>
+<div class="ed-pagehead"><div><span class="ed-kicker">MI CUENTA · DETALLE DE PEDIDO</span><h1>Detalle #<?php echo e($order->ID_Compra); ?></h1><p>Fecha: <?php echo e($order->Fecha_Compra?->format('d/m/Y') ?? 'Sin fecha'); ?> · Cuenta: <?php echo e(auth()->user()->Nombre); ?></p></div><span class="ed-tag"><?php echo e($order->order_status_label); ?></span></div>
+<?php if(session('order_success')): ?>
+<div class="ed-success" role="status"><span>✓</span><div><strong><?php echo e(session('order_success')); ?></strong><p>Consulta los artículos y el estado del pago en el detalle del pedido.</p></div><button type="button" class="ed-success-close" onclick="this.parentElement.remove()" aria-label="Cerrar mensaje">×</button></div>
+<script>try{localStorage.removeItem(<?php echo json_encode('eleven-list-v6-'.auth()->id(), 15, 512) ?>);}catch(e){/* almacenamiento no disponible */}</script>
+<?php endif; ?>
+<section class="v20-client-tracking" data-url="<?php echo e(route('orders.status',$order)); ?>" aria-live="polite">
+<div class="v20-client-tracking-head"><div><strong>📦 Seguimiento de tu pedido</strong><p>Retiro en tienda · No se realizan domicilios por ahora.</p></div><button type="button" id="v20-refresh-status" class="v20-refresh">Actualizar estado ↻</button></div>
+<p id="v20-current-state">Estado actual: <strong><?php echo e($order->order_status_label); ?></strong></p>
+<ol class="v20-steps"><?php $__currentLoopData = ['Recibido','En preparación','Listo para recoger','Retirado']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $idx=>$step): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><li data-step="<?php echo e($idx+1); ?>" class="<?php echo e($order->order_progress >= $idx+1 ? 'done' : ''); ?>"><span><?php echo e($idx+1); ?></span><strong><?php echo e($step); ?></strong></li><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?></ol>
+<p id="v20-order-note" <?php if(!$order->Observacion_Pedido): ?> hidden <?php endif; ?>><?php echo e($order->Observacion_Pedido); ?></p>
+<small id="v20-refresh-info"><?php echo e($order->order_status_label==='Incidencia' ? 'El equipo está revisando tu pedido.' : ($order->order_status_label==='Sin seguimiento' ? 'Este pedido todavía no cuenta con seguimiento.' : 'Actualizado: '.($order->Estado_Pedido_Actualizado_En?->format('d/m/Y H:i')??'pendiente'))); ?></small>
+</section>
+<div class="ed-columns ed-show-grid"><section class="ed-card"><div class="ed-card-title"><span>▤</span><h2>Artículos registrados</h2></div>
+<?php echo $__env->make('partials.discount-styles', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+<?php $__empty_1 = true; $__currentLoopData = $order->items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+<div class="ed-line"><img class="ed-line-photo" src="<?php echo e($item->producto?->imageUrl() ?? asset('imgs/catalogo-placeholder.svg')); ?>" alt="Foto de <?php echo e($item->producto?->Nombre_Product ?? 'producto histórico'); ?>" loading="lazy" width="68" height="76"><div class="ed-line-copy"><h3><?php echo e($item->producto?->Nombre_Product ?? 'Producto histórico #'.$item->ID_Product); ?></h3><?php
+  $paid = $item->Cantidad_Por_Product ? $item->Subtotal / $item->Cantidad_Por_Product : 0;
+  $list = $item->producto?->effectivePriceCop() ?? 0;
+  $pct = ($list > 0 && $paid > 0 && $paid < $list) ? (int) round(($list - $paid) / $list * 100) : 0;
+?>
+<small><?php echo e($item->Cantidad_Por_Product); ?> × <?php if($pct > 0): ?><s class="eleven-disc-old">$<?php echo e(number_format($list,0,',','.')); ?></s> <span class="eleven-disc-new">$<?php echo e(number_format($paid,0,',','.')); ?></span><?php else: ?> $<?php echo e(number_format($paid,0,',','.')); ?><?php endif; ?></small><?php if($pct > 0): ?><small class="eo-discount-note">Descuento aplicado · <?php echo e($pct); ?> %</small><?php endif; ?></div><strong>$<?php echo e(number_format($item->Subtotal,0,',','.')); ?></strong></div>
+<?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?><p>No hay detalle asociado a este registro histórico.</p><?php endif; ?>
+<div class="ed-total"><span>Total del pedido</span><strong>$<?php echo e(number_format((float)$order->Total_Compra,0,',','.')); ?></strong></div></section>
+<section class="ed-card"><div class="ed-card-title"><span>✓</span><h2>Información del pedido</h2></div><div class="ed-details"><div><span>Folio</span><strong>#<?php echo e($order->ID_Compra); ?></strong></div><div><span>Fecha</span><strong><?php echo e($order->Fecha_Compra?->format('d/m/Y') ?? '—'); ?></strong></div><div><span>Estado del pago</span><strong><?php echo e($order->payment_status_label); ?></strong></div><div><span>Método de pago</span><strong><?php echo e($order->payment_method_label); ?></strong></div><div><span>Modalidad</span><strong>Retiro en tienda (sin domicilios)</strong></div><div><span>Dirección de tu cuenta</span><strong><?php echo e(auth()->user()->Direccion ?: "Sin dirección registrada"); ?></strong></div><?php if($order->Referencia_Pedido): ?><div><span>Referencia</span><strong><?php echo e($order->Referencia_Pedido); ?></strong></div><?php endif; ?></div><p class="ed-tip">El registro del pedido no constituye una confirmación bancaria. El comprobante no reemplaza una factura electrónica. Los pedidos históricos pueden contener detalles anteriores a esta versión.</p>
+<a class="ed-button ed-button-gold" href="<?php echo e(route('orders.receipt', $order)); ?>" target="_blank" rel="noopener">🖨 Imprimir / Guardar PDF</a><a class="ed-back" href="<?php echo e(route('orders.index')); ?>">← Volver a mis compras</a></section></div>
+<script src="<?php echo e(asset('java/eleven-v20-tracking.js')); ?>" defer></script>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('orders.layout', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\juand\Downloads\Eleven_v21_API_REST_Laravel12\LicoreraElevenLaravel\resources\views/orders/show.blade.php ENDPATH**/ ?>
