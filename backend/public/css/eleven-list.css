@@ -1,0 +1,70 @@
+/* ELEVEN V6 - lista interactiva sin transacciones. No se alteran imágenes ni inventario. */
+.product-card .product-img {position:relative;}
+.product-card .eleven-save-trigger {
+    position:absolute;bottom:12px;right:12px;z-index:5;display:flex;align-items:center;justify-content:center;
+    width:46px;height:46px;border-radius:50%;background:#102e40;color:#fff;
+    border:2px solid #fff;cursor:pointer;box-shadow:0 7px 20px rgba(0,0,0,.24);
+    text-decoration:none;font-size:18px;transition:transform .2s ease,background .2s ease,color .2s ease;
+}
+.product-card .eleven-save-trigger:hover {transform:translateY(-3px) scale(1.07);background:#f6ce4c;color:#2d1c26;}
+.product-card .eleven-save-trigger[aria-pressed="true"] {background:#f8ce4b;color:#341d26;border-color:#fff;}
+.product-card .eleven-save-trigger:focus-visible,.eleven-list-root button:focus-visible {outline:3px solid #f9df7b;outline-offset:4px;}
+.eleven-list-root {font-family:Montserrat,Arial,sans-serif;position:fixed;right:24px;bottom:22px;z-index:5000;color:#302125;}
+.eleven-list-fab {display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:0 22px;border:2px solid #e8b632;border-radius:100px;background:#fbd453;color:#301d26;box-shadow:0 11px 35px rgba(24,12,9,.32);cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.01em;transition:transform .18s ease,box-shadow .18s ease;}
+.eleven-list-fab:hover {transform:translateY(-3px);box-shadow:0 15px 40px rgba(24,12,9,.42)}
+.eleven-list-fab i {font-size:21px;}
+.eleven-list-count {min-width:25px;height:25px;padding:1px 6px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#491a2c;color:#fff;font-size:12px;line-height:1;font-weight:800;}
+.eleven-list-panel {position:absolute;right:0;bottom:78px;width:min(390px,calc(100vw - 28px));background:#fffaf3;border:1px solid #e8c67a;border-radius:23px;box-shadow:0 24px 60px rgba(26,11,9,.36);overflow:hidden;max-height:min(73vh,640px);display:flex;flex-direction:column;}
+.eleven-list-panel[hidden],.eleven-list-toast[hidden] {display:none !important;}
+.eleven-list-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:linear-gradient(140deg,#371523,#64273a);padding:22px 20px 18px;color:#fff;}
+.eleven-list-eyebrow {color:#f3d788;font-size:10px;letter-spacing:.16em;font-weight:800;}
+.eleven-list-heading h2 {font-family:Montserrat,Arial,sans-serif;font-size:23px;font-weight:800;line-height:1.3;color:#fff;margin:3px 0 4px;}
+.eleven-list-heading h2 span {font-size:16px;color:#efd075;}
+.eleven-list-heading p {font-size:11px;color:#f4dce4;margin:0;line-height:1.5;}
+.eleven-list-close {display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid #a86b80;border-radius:50%;background:#532b38;color:#fff;cursor:pointer;font-size:16px;}
+.eleven-list-scroll {overflow-y:auto;overscroll-behavior:contain;min-height:0;}
+.eleven-list-items {display:flex;flex-direction:column;gap:0;padding:8px 16px;}
+.eleven-list-empty {text-align:center;padding:40px 16px;color:#7b6260;display:flex;flex-direction:column;align-items:center;gap:10px;}
+.eleven-list-empty i {font-size:28px;color:#ad8d5d;}
+.eleven-list-empty strong {font-size:14px;color:#3f2732;}
+.eleven-list-empty p {margin:0;font-size:12px;line-height:1.6;max-width:240px;}
+.eleven-list-item {display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #efe2d2;}
+.eleven-list-item:last-child {border-bottom:0;}
+.eleven-list-item-img {width:64px;height:66px;object-fit:contain;flex:0 0 64px;border-radius:11px;background:#fff;border:1px solid #ebdfca;padding:4px;}
+.eleven-list-item-info {min-width:0;flex:1;}
+.eleven-list-item-title {color:#34212e;font-size:12px;line-height:1.45;margin:0 0 4px;font-weight:800;overflow-wrap:anywhere;}
+.eleven-list-item-subtitle {color:#95796c;font-size:10px;margin:0;}
+.eleven-list-remove {display:grid;place-items:center;width:34px;height:34px;border:1px solid #e5d6c8;border-radius:50%;background:white;color:#6b4858;cursor:pointer;flex:0 0 34px;}
+.eleven-list-remove:hover {color:white;background:#782844;}
+.eleven-list-bottom {padding:12px 18px 16px;background:#fbf1e3;border-top:1px solid #ecdbbf;text-align:center;}
+.eleven-list-clear {font-size:12px;font-weight:800;font-family:inherit;background:#fff;border:1px solid #8d5a64;color:#5b2737;border-radius:999px;padding:10px 20px;cursor:pointer;}
+.eleven-list-clear:disabled {opacity:.4;cursor:not-allowed;}
+.eleven-list-clear:not(:disabled):hover {background:#592337;color:#fff;}
+.eleven-list-bottom p {font-size:10px;line-height:1.5;color:#76635a;margin:9px 0 0;}
+.eleven-list-toast {position:absolute;bottom:76px;right:2px;min-width:220px;max-width:330px;padding:11px 15px;border-radius:12px;background:#2a2632;color:#fff;font-size:12px;font-weight:700;box-shadow:0 8px 24px #0005;}
+@media(max-width:600px) {
+    .eleven-list-root {right:12px;bottom:12px;}
+    .eleven-list-fab {padding:0 16px;min-height:58px;gap:7px;}
+    .eleven-list-fab-text {font-size:12px;}
+    .eleven-list-panel {bottom:70px;max-height:min(72vh,570px);}
+    .product-card .eleven-save-trigger {width:43px;height:43px;}
+}
+@media(prefers-reduced-motion:reduce) {.eleven-list-root *,.product-card .eleven-save-trigger {transition:none !important;}}
+
+/* v7: control de cantidades para consulta, sin pago ni transacción */
+.eleven-list-qty {display:inline-flex;align-items:center;gap:2px;margin-top:8px;border:1px solid #ead6b9;background:#fff;border-radius:10px;padding:3px;}
+.eleven-list-qty-button {width:29px;height:28px;border:0;border-radius:7px;background:#f6ebd9;color:#622b3e;font:800 17px Montserrat,Arial,sans-serif;cursor:pointer;display:grid;place-items:center;}
+.eleven-list-qty-button:hover:not(:disabled) {background:#fbd452;color:#32232e;}
+.eleven-list-qty-button:disabled {opacity:.34;cursor:not-allowed;}
+.eleven-list-qty-value {min-width:27px;text-align:center;color:#382335;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;}
+.eleven-list-qty-button:focus-visible {outline:2px solid #bb992b;outline-offset:1px;}
+/* v8: acceso a simulador, sin pasarela ni cobros */
+.eleven-demo-form{margin-bottom:10px}
+.eleven-demo-proceed{width:100%;display:flex;gap:9px;align-items:center;justify-content:center;border:0;border-radius:12px;padding:13px 12px;background:linear-gradient(120deg,#f7c640,#ffdf79);color:#3f2130;font:800 13px Montserrat,Arial,sans-serif;cursor:pointer;box-shadow:0 7px 19px #5f382b24}
+.eleven-demo-proceed:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.eleven-demo-history{display:inline-flex;align-items:center;gap:6px;margin:2px 13px 13px;text-decoration:none;font-size:12px;font-weight:800;color:#623047}
+.eleven-demo-history:hover{text-decoration:underline}
+
+/* v9.1: errores de disponibilidad mostrados en el propio carrito */
+.eleven-list-server-error {margin:0 0 12px;text-align:left;background:#fff0e6;color:#803527;border:1px solid #e8b4a0;border-radius:12px;padding:12px 13px;font:700 12px/1.55 Montserrat,Arial,sans-serif;}
+.eleven-list-server-error[hidden]{display:none!important;}

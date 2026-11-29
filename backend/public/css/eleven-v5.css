@@ -1,0 +1,8 @@
+/* Formulario de productos: vista previa de imagen y navbar común. */
+.eleven-image-preview{display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #e5d2a2;background:#fffcf3;border-radius:15px}
+.eleven-image-preview img{display:block;width:96px;height:96px;object-fit:contain;border-radius:12px;background:#f2eee8;border:1px solid #e9dfd0}
+.eleven-image-preview strong{display:block;color:#482329;font-size:14px}
+.eleven-image-preview span{display:block;margin-top:6px;color:#796a65;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+input[type=file]::file-selector-button{border:1px solid #b79947;background:#fff0b2;border-radius:8px;padding:8px 10px;margin-right:8px;font-weight:700;cursor:pointer}
+body>.dash-topbar{position:relative;top:auto}
+@media(max-width:550px){.eleven-image-preview img{width:76px;height:76px}}

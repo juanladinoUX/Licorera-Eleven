@@ -1,0 +1,12 @@
+/* Tarjetas informativas, sin flujos de compra. */
+.product-card .product-img{position:relative;overflow:visible}
+.product-card .product-img>img{border-radius:16px 16px 0 0}
+.catalog-info{position:absolute;bottom:13px;right:13px;z-index:4;isolation:isolate}
+.catalog-info summary{list-style:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#122d3f;color:white;border:2px solid white;font-size:21px;font-family:Georgia,serif;font-style:italic;cursor:pointer;box-shadow:0 6px 16px #0003;transition:transform .2s}
+.catalog-info summary::-webkit-details-marker{display:none}
+.catalog-info summary:hover{transform:scale(1.08)}
+.catalog-info[open] summary{background:#f6c94b;color:#26181a}
+.catalog-info-box{position:absolute;bottom:48px;right:0;background:#fffdf7;color:#382728;border:1px solid #ecd8a3;width:min(260px,70vw);max-height:190px;overflow:auto;box-shadow:0 12px 30px #0004;padding:17px;border-radius:12px;text-align:left;line-height:1.5}
+.catalog-info-box strong{font-size:13px;color:#491e2b}
+.catalog-info-box p{margin:7px 0;font-size:12px}
+.catalog-info-box small{font-size:10px;color:#9b827d}

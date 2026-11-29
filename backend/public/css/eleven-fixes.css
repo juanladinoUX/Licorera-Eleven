@@ -1,0 +1,29 @@
+/* Correcciones visuales comunes 2026-11. Cargar al final. */
+header .logo-mark { display:block; width:43px !important; height:45px !important; flex:0 0 43px; object-fit:contain; }
+header .logo { display:inline-flex; width:auto; height:auto; }
+header { z-index:1200; }
+header .nav-menu { display:flex; }
+header nav ul { display:flex; align-items:center; }
+header nav ul li a { white-space:nowrap; }
+.hero-image { display:block; width:min(360px,36vw); height:360px; max-height:360px; object-fit:contain; background:#120e0d; border:1px solid #c7a64c; border-radius:20px; }
+.auth-logo-link { display:flex; justify-content:center; align-items:center; width:110px; height:110px; margin:0 auto 12px; background:#181313; border:1px solid #d3ad43; border-radius:50%; padding:13px; }
+.auth-logo { display:block !important; width:82px !important; height:82px !important; max-width:82px !important; max-height:82px !important; object-fit:contain !important; }
+.formulario-tarjeta { overflow:visible; }
+.recetario-page { min-height:100vh; }
+.recetario-hero { padding-top:155px; }
+.eleven-recetas .receta-card.visible { opacity:1; transform:none; }
+.eleven-recetas .receta-card { opacity:1; transform:none; }
+.eleven-recetas .receta-preparacion { line-height:1.65; }
+@media(max-width:760px){header .nav-menu{display:none;}header .nav-menu.active{display:flex;}.hero-image{width:min(340px,85vw);height:310px;}.recetario-hero{padding-top:120px;}}
+
+header .logo-text { gap:2px; }
+header .logo-text > span { display:block; font-size:27px !important; line-height:.95; }
+header .logo-text small { display:block; font-size:8px !important; line-height:1.1; letter-spacing:2px; }
+header .nav-buttons .btn i { font-size:14px; line-height:1; }
+header nav a { font-size:13px !important; }
+.auth-logo-link:hover { transform:translateY(-2px); }
+.subtitulo i { color:#8b6b18; margin-right:6px; }
+.profile-card { max-width:860px; }
+.hero-image { object-fit:cover; background:#120e0d; }
+@media(max-width:760px){header .logo-text > span{font-size:24px !important;}header .logo-text small{font-size:7px !important;}header .logo-mark{width:38px !important;height:41px !important;flex-basis:38px;} }
+@media(max-width:420px){header .logo-text > span{font-size:21px !important;}header .logo-mark{width:33px !important;height:36px !important;flex-basis:33px;} }

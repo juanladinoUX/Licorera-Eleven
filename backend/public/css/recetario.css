@@ -1,0 +1,34 @@
+.recetario-page { background:var(--blanco); color:var(--negro); min-height:100vh; }
+.recetario-hero { padding:145px 0 60px; background:radial-gradient(circle at 70% 20%,rgba(254,212,68,.13),transparent 35%),var(--negro); }
+.recetario-kicker { color:var(--dorado); letter-spacing:2px; text-transform:uppercase; font-weight:800; font-size:12px; }
+.recetario-title { font-family:'Playfair',serif; font-size:clamp(42px,6vw,70px); color:var(--blanco); line-height:1.05; margin:10px 0 16px; }
+.recetario-title span { color:var(--dorado); }
+.recetario-intro { max-width:760px; color:var(--crema); font-size:16px; }
+.recetario-toolbar { padding:35px 0 5px; background:var(--crema); position:sticky; top:69px; z-index:100; border-bottom:1px solid rgba(2,2,2,.14); }
+.recetario-filters { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; }
+.receta-filtro { border:1px solid var(--coffee-gold); background:transparent; color:var(--negro); padding:8px 18px; border-radius:22px; cursor:pointer; font:700 13px 'Montserrat',sans-serif; transition:.3s; }
+.receta-filtro:hover,.receta-filtro.active { background:var(--coffee-gold); color:var(--negro); transform:translateY(-2px); }
+#buscarReceta { max-width:220px; width:100%; padding:9px 14px; border-radius:22px; border:1px solid var(--coffee-gold); background:var(--blanco)!important; color:var(--negro)!important; outline:none; font:600 13px 'Montserrat',sans-serif; }
+.recetas-grid { padding:50px 0 90px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; }
+.receta-card { background:var(--blanco); border:1px solid rgba(2,2,2,.12); border-radius:20px; overflow:hidden; box-shadow:0 16px 50px rgba(2,2,2,.1); opacity:0; transform:translateY(22px); transition:transform .45s ease,opacity .45s ease,border-color .3s ease,box-shadow .3s ease; }
+.receta-card.visible { opacity:1; transform:translateY(0); }
+.receta-card:hover { border-color:var(--dorado); transform:translateY(-8px); box-shadow:0 22px 55px rgba(2,2,2,.16); }
+.receta-imagen { height:245px; overflow:hidden; position:relative; background:var(--negro); }
+.receta-imagen img { width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
+.receta-card:hover .receta-imagen img { transform:scale(1.06); }
+.receta-badge { position:absolute; left:15px; top:15px; padding:6px 10px; border-radius:18px; background:var(--negro); color:var(--dorado); border:1px solid rgba(254,212,68,.5); font-size:11px; font-weight:800; z-index:2; }
+.receta-body { padding:23px; }
+.receta-title { font-family:'Playfair',serif; color:var(--negro); font-size:27px; margin-bottom:10px; }
+.receta-description { color:var(--negro); opacity:.7; font-size:13px; margin-bottom:19px; }
+.receta-columns { display:grid; grid-template-columns:1fr; gap:15px; }
+.receta-seccion h4 { color:var(--negro); font:800 12px 'Montserrat',sans-serif; letter-spacing:.7px; text-transform:uppercase; margin-bottom:7px; }
+.receta-seccion h4::after { content:''; display:block; width:32px; height:2px; background:var(--dorado); margin-top:5px; }
+.receta-seccion ul { margin:0; padding-left:17px; color:var(--negro); font-size:13px; }
+.receta-seccion li { margin-bottom:4px; }
+.receta-preparacion { color:var(--negro); opacity:.78; font-size:13px; }
+.receta-footer { margin-top:20px; padding-top:14px; border-top:1px solid rgba(2,2,2,.1); display:flex; justify-content:space-between; gap:12px; color:#555; font-size:11px; }
+.recetario-nota { color:#555; font-size:11px; text-align:center; padding-bottom:30px; }
+.recetario-fuentes { color:#666; font-size:10px; text-align:center; padding:0 0 50px; }
+.recetario-fuentes a { color:#806900; text-decoration:underline; }
+@media(max-width:980px){ .recetas-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media(max-width:650px){ .recetario-hero{padding-top:125px;} .recetario-toolbar{top:69px;} .recetas-grid{grid-template-columns:1fr; padding-top:35px;} .receta-imagen{height:255px;} }

@@ -1,0 +1,23 @@
+.products {
+    padding-top:130px;
+    padding-bottom:80px;
+    background:var(--crema);
+    border-top:4px solid var(--coffee-gold);
+    min-height:100vh;
+}
+.search-box { position:relative; max-width:350px; margin:0 auto 30px; }
+.search-box input { width:100%; padding:10px 15px 10px 40px; border-radius:25px; border:1px solid var(--coffee-gold); background:var(--blanco); color:var(--negro); outline:none; font-family:inherit; }
+.search-box input::placeholder { color:#777; }
+.search-box i { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--coffee-gold); }
+.category-pills { display:flex; justify-content:center; gap:10px; margin-bottom:40px; flex-wrap:wrap; }
+.pill { background:transparent; border:1px solid var(--coffee-gold); color:var(--negro); padding:6px 18px; border-radius:20px; cursor:pointer; font-weight:700; transition:all .3s ease; font-family:inherit; }
+.pill.active,.pill:hover { background:var(--coffee-gold); color:var(--negro); transform:translateY(-2px); }
+.product-card { display:flex; flex-direction:column; }
+.btn-fav { position:absolute; top:15px; right:15px; background:rgba(2,2,2,.7); border:1px solid rgba(254,212,68,.45); color:var(--blanco); width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:10; transition:all .3s ease; }
+.btn-fav.liked { color:var(--negro); background:var(--dorado); }
+.product-img { height:200px; background:var(--negro); display:flex; align-items:center; justify-content:center; }
+.fallback-icon { font-size:80px; color:var(--dorado); opacity:.65; }
+.product-info { display:flex; flex-direction:column; flex:1; }
+.product-tag { align-self:flex-start; color:var(--negro); }
+.product-desc { color:var(--negro); opacity:.7; font-size:13px; flex:1; }
+.btn-add-cart { width:100%; margin-top:auto; }

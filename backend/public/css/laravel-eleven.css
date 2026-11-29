@@ -1,0 +1,26 @@
+/* Pequeñas adaptaciones que no sustituyen los estilos originales */
+.eleven-alert,.eleven-ok,.eleven-empty{padding:14px 18px;margin:20px 0;border:1px solid #c7a64c;border-radius:10px;background:#fff8e6;color:#4d3410}
+.eleven-ok{background:#eef9ee;color:#224d22;border-color:#8eb98e}
+.eleven-search{display:flex;justify-content:center;gap:10px;margin:20px auto;flex-wrap:wrap}
+.eleven-search input{padding:10px 14px;border:1px solid #baa470;border-radius:8px;min-width:min(100%,260px)}
+.eleven-links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.eleven-links a{text-decoration:none;color:inherit}
+.eleven-pagination{margin:25px auto;max-width:650px}
+.eleven-back{display:inline-block;margin:15px 0;color:#d9b65f}
+.eleven-footer{padding:30px 0;background:#15120d;color:#e9ddc0;text-align:center}
+.eleven-footer a{color:#e9c668}
+.eleven-admin-header{background:#211b13;color:#f6e6ba;padding:14px 0}
+.eleven-admin-header>.container{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.eleven-admin-header a{color:#f6e6ba}
+.eleven-admin-header button,.eleven-table button{border:1px solid #d4b967;background:transparent;color:inherit;padding:7px 12px;border-radius:6px;cursor:pointer}
+.eleven-admin{padding:32px 0 60px}
+.eleven-admin-section{margin:30px 0;padding:22px;border:1px solid #ead5a2;border-radius:15px;background:#fffbf1}
+.eleven-admin-heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.eleven-scroll{overflow-x:auto}
+.eleven-table{width:100%;border-collapse:collapse;min-width:620px}
+.eleven-table th,.eleven-table td{padding:10px 12px;border-bottom:1px solid #e2d6b7;text-align:left;color:#201c15}
+.eleven-table th{font-weight:750;background:#f4e9cf}
+.eleven-actions{display:flex;align-items:center;gap:12px}
+.eleven-table button{color:#33270e}
+.product-img img,.receta-imagen img{max-height:100%;width:100%;object-fit:cover}
+@media(max-width:760px){.eleven-admin-section{padding:12px}.eleven-links{gap:10px}.eleven-search input{min-width:170px}}

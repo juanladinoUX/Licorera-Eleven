@@ -1,0 +1,20 @@
+/* ELEVEN v7 - diálogos accesibles y validación cuidada para registro. */
+.eleven-auth-dialog {box-sizing:border-box;position:fixed;inset:0;margin:auto;border:1px solid #e7c55e;border-top:6px solid #f6cf4a;border-radius:23px;padding:25px 27px 27px;width:min(445px,calc(100vw - 34px));max-height:calc(100dvh - 36px);overflow:auto;background:#fffaf1;color:#3a2430;box-shadow:0 30px 85px rgba(35,13,23,.37);font-family:Montserrat,Arial,sans-serif;}
+.eleven-auth-dialog::backdrop {background:rgba(20,13,20,.63);backdrop-filter:blur(5px);}
+.eleven-dialog-top {display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px;}
+.eleven-dialog-icon {width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:#fff0c4;color:#8a3a34;font-size:28px;}
+.eleven-dialog-x {width:34px;height:34px;border:1px solid #decfc3;border-radius:50%;background:white;color:#593344;cursor:pointer;font-size:16px;}
+.eleven-auth-dialog h2 {font-family:'Playfair Display',Georgia,serif;font-size:25px;line-height:1.22;margin:0 0 10px;font-weight:750;color:#3f192b;}
+.eleven-auth-dialog p {font-size:13px;line-height:1.6;color:#6f5861;margin:0 0 16px;}
+.eleven-dialog-errors {list-style:none;margin:0 0 21px;padding:0;display:flex;flex-direction:column;gap:9px;}
+.eleven-dialog-errors li {display:flex;gap:9px;align-items:flex-start;border:1px solid #ebddcf;background:white;padding:10px 12px;border-radius:11px;font-size:12px;color:#573d47;line-height:1.5;}
+.eleven-dialog-errors li::before {content:'!';display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border-radius:50%;background:#f8e9be;color:#773247;font-weight:800;}
+.eleven-dialog-action {width:100%;min-height:46px;border:0;border-radius:13px;background:linear-gradient(90deg,#ffda53,#ffe89c);color:#291c25;font:800 13px Montserrat,Arial,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(186,135,21,.18);}
+.eleven-dialog-action:hover {filter:brightness(.98);transform:translateY(-1px);}
+.eleven-dialog-action:focus-visible,.eleven-dialog-x:focus-visible {outline:3px solid #aa862b;outline-offset:2px;}
+.eleven-dialog-success {border-top-color:#c6a533;}
+.eleven-dialog-success .eleven-dialog-icon {background:#e9f3df;color:#426936;}
+.eleven-register-invalid {border-color:#b35e67!important;box-shadow:0 0 0 3px rgba(168,53,79,.12)!important;}
+.eleven-login-error {display:flex;gap:9px;align-items:flex-start;color:#753441;background:#fff4ec;border:1px solid #ebd2bf;padding:12px 13px;border-radius:12px;font-size:12px;line-height:1.5;margin:12px 0;}
+.eleven-login-error i {padding-top:2px;}
+@media (prefers-reduced-motion:reduce){.eleven-dialog-action {transition:none!important;}}
