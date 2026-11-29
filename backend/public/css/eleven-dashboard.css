@@ -20,3 +20,12 @@
 .dash-topbar-secondary{color:#fff8e4;background:transparent;border-color:#d7b336}
 .dash-topbar-secondary:hover{color:#241a16;background:#fed444;border-color:#fed444}
 @media(max-width:600px){.dash-topbar-inner{flex-wrap:wrap}.dash-account{gap:7px;flex-wrap:wrap;justify-content:flex-end}.dash-topbar-action{min-height:38px;padding:8px 12px;font-size:11px}.dash-brand{font-size:18px}}
+
+/* Versión 11: recetario y exportación corporativa. */
+.dash-export-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.dash-export-actions .dash-btn{white-space:nowrap}
+.dash-form textarea{width:100%;min-height:105px;padding:12px;border:1px solid #dbd2cc;border-radius:9px;background:#fff;color:#342728;font:inherit;font-size:13px;resize:vertical}
+.dash-form textarea:focus{outline:2px solid #ebc450;outline-offset:1px}
+.dash-recipe-preview{display:flex;align-items:center;gap:18px;border-radius:14px;background:#fff8ec;padding:14px;border:1px solid #f2e4c4}
+.dash-recipe-preview img{width:82px;height:85px;object-fit:contain;background:white;border-radius:12px}
+.dash-recipe-preview span{font-size:12px;color:#795f54}

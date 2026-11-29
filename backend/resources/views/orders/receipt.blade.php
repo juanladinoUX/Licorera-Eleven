@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comprobante Eleven #{{ $order->ID_Compra }}</title><link rel="icon" href="{{ asset('imgs/eleven-emblema.png') }}"><link rel="stylesheet" href="{{ asset('css/eleven-demo-receipt.css') }}"></head>
+<body><div class="receipt-actions"><button type="button" onclick="window.print()">🖨 Imprimir o guardar PDF</button><a href="{{ route('orders.show',$order) }}">Volver</a></div>
+<main class="receipt-sheet">
+<div class="receipt-watermark">ACADÉMICO</div>
+<header class="receipt-head"><div class="receipt-brand"><img src="{{ asset('imgs/eleven-emblema.png') }}" alt="Emblema corporativo Eleven"><div><strong>ELEVEN</strong><small>DELI &amp; DRINKS</small></div></div><div class="receipt-label"><strong>COMPROBANTE DE PRÁCTICA</strong><span>SIN VALIDEZ FISCAL O COMERCIAL</span></div></header>
+<div class="receipt-rule"></div><div class="receipt-info"><div><small>NÚMERO DE REGISTRO</small><strong>#{{ $order->ID_Compra }}</strong></div><div><small>FECHA</small><strong>{{ $order->Fecha_Compra?->format('d/m/Y') ?? '—' }}</strong></div><div><small>USUARIO</small><strong>{{ $user->Nombre }} {{ $user->Apellido }}</strong><span>{{ $user->Correo }}</span></div><div><small>MEDIO DE PAGO</small><strong>No procesado</strong><span>Ejercicio académico; sin tarjeta real</span></div></div>
+<h2>Detalle de artículos</h2><table><thead><tr><th>Descripción</th><th class="right">Cant.</th><th class="right">Precio ref.</th><th class="right">Subtotal</th></tr></thead><tbody>
+@forelse($order->items as $item)<tr><td>{{ $item->producto?->Nombre_Product ?? 'Producto #'.$item->ID_Product }}</td><td class="right">{{ $item->Cantidad_Por_Product }}</td><td class="right">${{ number_format($item->Cantidad_Por_Product ? $item->Subtotal/$item->Cantidad_Por_Product : 0,0,',','.') }}</td><td class="right">${{ number_format($item->Subtotal,0,',','.') }}</td></tr>@empty<tr><td colspan="4">No se dispone de detalles históricos.</td></tr>@endforelse
+</tbody></table>
+<div class="receipt-total"><div><span>Total del ejercicio · COP</span><strong>${{ number_format((float)$order->Total_Compra,0,',','.') }}</strong></div></div>
+<div class="receipt-disclaimer"><strong>PROYECTO ACADÉMICO · SENA</strong><p>Documento creado para demostrar registro de compras, relaciones de tablas y generación de comprobantes con Laravel y MySQL. No acredita cobro, venta, impuestos, envío o entrega. No es factura electrónica ni documento equivalente.</p></div>
+<footer>Eleven · Ejercicio educativo de programación <span>Generado desde la tabla original compra</span></footer>
+</main></body></html>

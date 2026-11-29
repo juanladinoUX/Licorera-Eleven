@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -20,23 +19,16 @@ class ProductController extends Controller
                 $search = mb_substr($request->string('q')->toString(), 0, 80);
                 $q->where('Nombre_Product', 'like', '%'.$search.'%');
             }
-            // El SQL original no tiene columna categoria. Clasificamos solo en la vista,
-            // sin inventar ni añadir campos en la tabla.
+            // Mostrar todos los artículos en una sola página, sin paginación.
+            // Los filtros y la búsqueda se conservan; categoría es un atributo calculado.
+            $products = $q->get();
             if ($category !== '' && $category !== 'Todos') {
-                $data = $q->get()->filter(fn (Product $p) => $p->category === $category)->values();
-                $page = LengthAwarePaginator::resolveCurrentPage();
-                $products = new LengthAwarePaginator(
-                    $data->slice(($page - 1) * 12, 12)->values(),
-                    $data->count(), 12, $page,
-                    ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
-                );
-            } else {
-                $products = $q->paginate(12)->withQueryString();
+                $products = $products->filter(fn (Product $p) => $p->category === $category)->values();
             }
         } catch (QueryException $e) {
             report($e);
             $databaseReady = false;
-            $products = new LengthAwarePaginator([], 0, 12, 1, ['path' => $request->url()]);
+            $products = collect();
         }
         return view('productos', compact('products', 'databaseReady', 'category'));
     }
@@ -70,7 +62,7 @@ class ProductController extends Controller
     private function validated(Request $request): array
     {
         $data = $request->validate([
-            'Nombre_Product' => ['required', 'string', 'max:30'],
+            'Nombre_Product' => ['required', 'string', 'max:50'],
             'Valor_Product' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
             'Foto_Product' => [
                 'nullable', 'string', 'max:256',

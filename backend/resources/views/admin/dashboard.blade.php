@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | Eleven</title><link rel="icon" href="{{ asset('imgs/eleven-emblema.png') }}" type="image/png">
+<link rel="stylesheet" href="{{ asset('css/eleven-dashboard.css') }}">
+@if(session('show_admin_transition'))<link rel="stylesheet" href="{{ asset('css/eleven-transition.css') }}">@endif
+</head><body class="eleven-panel">
+@if(session('show_admin_transition'))
+<div id="eleven-admin-entry" class="eleven-page-transition eleven-admin-entry" aria-hidden="true">
+    <div class="eleven-transition-center" role="presentation">
+        <span class="eleven-transition-emblem"><img src="{{ asset('imgs/eleven-emblema.png') }}" alt=""></span>
+        <strong>ELEVEN</strong><span class="eleven-transition-tagline">PANEL ADMINISTRATIVO</span>
+        <span class="eleven-transition-progress"></span>
+    </div>
+</div>
+@endif
+@include('admin.partials.topbar')
+<div class="dash-shell">
+<aside class="dash-sidebar" aria-label="Secciones del panel">
+<span class="dash-sidebar-label">PANEL DE CONTROL</span>
+<button type="button" class="dash-tab active" data-tab="resumen"><span>▦</span> Resumen</button>
+<button type="button" class="dash-tab" data-tab="productos"><span>▤</span> Productos</button>
+<button type="button" class="dash-tab" data-tab="recetario"><span>✦</span> Recetario</button>
+<button type="button" class="dash-tab" data-tab="usuarios"><span>♙</span> Usuarios</button>
+<button type="button" class="dash-tab" data-tab="historial"><span>▥</span> Historial</button>
+<button type="button" class="dash-tab" data-tab="reportes"><span>⇩</span> Reportes</button>
+<div class="dash-side-note">Datos de <strong>MySQL · proyecto</strong>. Las operaciones académicas se guardan en las tablas originales.</div>
+</aside>
+<main class="dash-main">
+<div class="dash-heading"><div><span class="dash-eyebrow">CONTROL DE DATOS · ELEVEN</span><h1>Panel administrativo</h1><p>Indicadores reales, inventario y gestión de usuarios desde la base existente.</p></div><div class="dash-live"><span class="live-dot"></span> Base MySQL</div></div>
+@if(session('success'))<div class="dash-alert good" role="status">{{ session('success') }}</div>@endif
+@if($errors->any())<div class="dash-alert error" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+<section class="dash-section active" data-section="resumen">
+<div class="dash-stat-grid">
+<div class="dash-stat"><span class="dash-stat-tag">HISTORIAL DE COMPRAS</span><strong>${{ number_format($totalSales,0,',','.') }}</strong><small>Valores en COP de compra</small><span class="stat-deco">↗</span></div>
+<div class="dash-stat"><span class="dash-stat-tag">COMPRAS REGISTRADAS</span><strong>{{ number_format($purchaseCount,0,',','.') }}</strong><small>Filas de la tabla compra</small><span class="stat-deco">▤</span></div>
+<div class="dash-stat"><span class="dash-stat-tag">PROMEDIO HISTÓRICO</span><strong>${{ number_format($avgSale,0,',','.') }}</strong><small>Por compra registrada</small><span class="stat-deco">≈</span></div>
+<div class="dash-stat"><span class="dash-stat-tag">USUARIOS ACTIVOS</span><strong>{{ $activeUsers }} <span class="stat-divider">/ {{ $userCount }}</span></strong><small>Datos de la tabla usuario</small><span class="stat-deco">♙</span></div>
+</div>
+<div class="dash-two-col">
+<section class="dash-card chart-card"><div class="card-head"><div><span class="dash-eyebrow">TENDENCIA EN MYSQL</span><h2>Compras por mes</h2><p>Se suman únicamente los totales de <code>compra</code>, sin duplicar detalles.</p></div><span class="chart-chip">COP</span></div>
+<div class="dash-chart" role="img" aria-label="Gráfico de compras registradas por mes en pesos colombianos">
+@foreach($chart as $point)<div class="chart-column"><div class="chart-amount">{{ $point['revenue'] > 0 ? '$'.number_format($point['revenue']/1000,0,',','.').' mil' : '—' }}</div><div class="chart-track"><div class="chart-bar" style="height:{{ number_format(($point['revenue']/$maxRevenue)*100,2,'.','') }}%" title="{{ $point['key'] }}: ${{ number_format($point['revenue'],0,',','.') }} COP · {{ $point['count'] }} compras"></div></div><span>{{ $point['label'] }}</span></div>@endforeach
+</div><p class="dash-footnote">Los 8 meses terminan en el último mes con registros dentro del filtro; las fechas pueden ser antiguas.</p></section>
+<section class="dash-card side-summary"><div class="card-head"><div><span class="dash-eyebrow">RESUMEN DE INVENTARIO</span><h2>Estado del catálogo</h2></div></div>
+<div class="inventory-number"><strong>{{ $productCount }}</strong><span>productos registrados</span></div>
+<div class="dash-meter"><div style="width:{{ $productCount ? round($activeProducts/$productCount*100,1) : 0 }}%"></div></div>
+<div class="dash-metric-line"><span>Productos activos</span><strong>{{ $activeProducts }}</strong></div>
+<div class="dash-metric-line"><span>Con existencias bajas (≤ 5)</span><strong>{{ $lowStock }}</strong></div>
+<div class="dash-metric-line"><span>Última fecha de compra</span><strong>{{ $latestSaleDate ? \Carbon\Carbon::parse($latestSaleDate)->format('d/m/Y') : 'Sin registros' }}</strong></div>
+<button type="button" class="dash-btn primary full" data-go="productos">Ver inventario</button></section>
+</div>
+</section>
+<section class="dash-section" data-section="productos">
+<section class="dash-card"><div class="card-head"><div><span class="dash-eyebrow">TABLA MYSQL · productos</span><h2>Gestión de productos</h2><p>Edición de los registros originales del inventario.</p></div><a href="{{ route('admin.products.create') }}" class="dash-btn primary">+ Crear producto</a></div>
+<label class="sr-only" for="findProducts">Buscar productos</label><input class="dash-search" id="findProducts" type="search" data-search="productTable" placeholder="Buscar producto por nombre o ID…">
+<div class="dash-table-wrap"><table class="dash-table" id="productTable"><thead><tr><th>ID</th><th>Producto</th><th>Existencias</th><th>Estado</th><th>Opciones</th></tr></thead><tbody>
+@forelse($products as $p)<tr><td>#{{ $p->ID_Product }}</td><td><div class="table-product"><img src="{{ $p->imageUrl() }}" alt=""><strong>{{ $p->Nombre_Product }}</strong></div></td><td>{{ $p->Stock_Product }}</td><td><span class="dash-pill {{ $p->Estado_Product ? 'on' : 'off' }}">{{ $p->Estado_Product ? 'Activo' : 'Inactivo' }}</span></td><td><div class="dash-actions"><a href="{{ route('admin.products.edit',$p) }}">Editar</a><form method="POST" action="{{ route('admin.products.toggle',$p) }}">@csrf @method('PATCH')<button type="submit">{{ $p->Estado_Product ? 'Desactivar' : 'Activar' }}</button></form></div></td></tr>
+@empty<tr><td colspan="5">No hay productos registrados.</td></tr>@endforelse
+</tbody></table></div><p class="dash-footnote">Mostrando hasta 30 productos. El resto permanece disponible en MySQL.</p></section>
+</section>
+<section class="dash-section" data-section="recetario">
+<section class="dash-card">
+<div class="card-head"><div><span class="dash-eyebrow">TABLA MYSQL · recetas</span><h2>Gestión del recetario</h2><p>Administra las recetas, categorías e imágenes que se muestran en el sitio.</p></div><a class="dash-btn primary" href="{{ route('admin.recipes.create') }}">+ Nueva receta</a></div>
+@if(!$recipesReady)<div class="dash-alert error">Falta la tabla <code>recetas</code>. Ejecuta solo su migración pendiente antes de crear recetas.</div>@endif
+<label class="sr-only" for="findRecipes">Buscar recetas</label><input class="dash-search" type="search" id="findRecipes" data-search="recipeTable" placeholder="Buscar recetas por nombre o categoría…">
+<div class="dash-table-wrap"><table class="dash-table" id="recipeTable"><thead><tr><th>ID</th><th>Receta</th><th>Categoría</th><th>Tiempo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+@forelse($recipes as $recipe)
+<tr><td>#{{ $recipe->ID_Receta }}</td><td><div class="table-product"><img src="{{ $recipe->imageUrl() }}" alt=""><strong>{{ $recipe->Nombre_Receta }}</strong></div></td><td>{{ $recipe->Categoria_Receta }}</td><td>{{ $recipe->Tiempo_Minutos }} min</td><td><span class="dash-pill {{ $recipe->Estado_Receta ? 'on' : 'off' }}">{{ $recipe->Estado_Receta ? 'Visible' : 'Oculta' }}</span></td>
+<td><div class="dash-actions"><a href="{{ route('admin.recipes.edit', $recipe) }}">Editar</a>
+<form method="POST" action="{{ route('admin.recipes.toggle', $recipe) }}">@csrf @method('PATCH')<button type="submit">{{ $recipe->Estado_Receta ? 'Ocultar' : 'Mostrar' }}</button></form>
+<form method="POST" action="{{ route('admin.recipes.destroy', $recipe) }}" onsubmit="return confirm('¿Eliminar definitivamente esta receta?')">@csrf @method('DELETE')<button type="submit" class="danger">Eliminar</button></form></div></td></tr>
+@empty<tr><td colspan="6">Aún no hay recetas registradas.</td></tr>@endforelse
+</tbody></table></div><p class="dash-footnote">Las recetas desactivadas se conservan en MySQL, pero no aparecen en la vista pública.</p>
+</section></section>
+<section class="dash-section" data-section="usuarios">
+<section class="dash-card"><div class="card-head"><div><span class="dash-eyebrow">TABLA MYSQL · usuario</span><h2>Administración de usuarios</h2><p>Crear, consultar, editar, desactivar y eliminar cuentas sin historial asociado.</p></div><a class="dash-btn primary" href="{{ route('admin.users.create') }}">+ Nuevo usuario</a></div>
+<div class="dash-toolbar"><label class="sr-only" for="findUsers">Buscar usuarios</label><input class="dash-search" type="search" id="findUsers" data-search="userTable" placeholder="Buscar por nombre, correo o rol…"><a href="{{ route('admin.reports.users') }}" class="dash-btn ghost">↓ CSV usuarios</a></div>
+<div class="dash-table-wrap"><table id="userTable" class="dash-table"><thead><tr><th>ID</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+@forelse($users as $u)<tr><td>#{{ $u->ID_user }}</td><td><strong>{{ $u->Nombre }} {{ $u->Apellido }}</strong></td><td>{{ $u->Correo }}</td><td><span class="dash-role">{{ $u->Rol_User }}</span></td><td><span class="dash-pill {{ $u->estado ? 'on' : 'off' }}">{{ $u->estado ? 'Activo' : 'Inactivo' }}</span></td><td><div class="dash-actions"><a href="{{ route('admin.users.edit',$u) }}">Editar</a><form method="POST" action="{{ route('admin.users.toggle',$u) }}">@csrf @method('PATCH')<button type="submit">{{ $u->estado ? 'Desactivar' : 'Activar' }}</button></form><form method="POST" action="{{ route('admin.users.destroy',$u) }}" onsubmit="return confirm('¿Eliminar usuario sin historial asociado?')">@csrf @method('DELETE')<button class="danger" type="submit">Eliminar</button></form></div></td></tr>
+@empty<tr><td colspan="6">No hay usuarios registrados.</td></tr>@endforelse
+</tbody></table></div><p class="dash-footnote">Las cuentas vinculadas a compras o auditorías solo pueden desactivarse, para conservar la integridad de la base.</p></section>
+</section>
+<section class="dash-section" data-section="historial">
+<section class="dash-card"><div class="card-head"><div><span class="dash-eyebrow">TABLA MYSQL · compra</span><h2>Historial de compras</h2><p>Registros históricos y operaciones académicas en la tabla original <code>compra</code>.</p></div><button type="button" class="dash-btn ghost" data-go="reportes">Ver reportes</button></div>
+<div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>ID compra</th><th>Fecha</th><th>Usuario</th><th>Valor histórico (COP)</th></tr></thead><tbody>
+@forelse($orders as $o)<tr><td>#{{ $o->ID_Compra }}</td><td>{{ $o->Fecha_Compra?->format('d/m/Y') ?? '—' }}</td><td>{{ $o->usuario ? trim($o->usuario->Nombre.' '.$o->usuario->Apellido) : 'Usuario no encontrado' }}</td><td><strong>${{ number_format((float) $o->Total_Compra,0,',','.') }}</strong></td></tr>
+@empty<tr><td colspan="4">Sin compras en el período consultado.</td></tr>@endforelse
+</tbody></table></div><p class="dash-footnote">Mostrando los 25 registros más recientes según el filtro. Descarga CSV para ver el listado completo.</p></section>
+</section>
+<section class="dash-section" data-section="reportes">
+<section class="dash-card"><div class="card-head"><div><span class="dash-eyebrow">ANÁLISIS ACADÉMICO</span><h2>Informes y exportaciones</h2><p>Exportaciones de las tablas originales <code>compra</code> y <code>usuario</code>.</p></div></div>
+<form method="GET" action="{{ route('admin.dashboard') }}" class="dash-filter"><input name="panel" type="hidden" value="reportes"><label>Desde<input type="date" name="desde" value="{{ $filters['desde'] ?? '' }}"></label><label>Hasta<input type="date" name="hasta" value="{{ $filters['hasta'] ?? '' }}"></label><button class="dash-btn primary" type="submit">Aplicar filtro</button><a class="dash-btn ghost" href="{{ route('admin.dashboard',['panel'=>'reportes']) }}">Limpiar</a></form>
+<div class="dash-report-grid"><div class="dash-report"><span>▥</span><h3>Compras registradas</h3><p>Una fila por registro de <code>compra</code>, incluido el ejercicio académico. Respeta el intervalo de fechas.</p><div class="dash-export-actions"><a class="dash-btn primary" href="{{ route('admin.reports.purchases', $filters) }}">↓ Descargar CSV</a><a class="dash-btn ghost" href="{{ route('admin.reports.purchases.pdf', $filters) }}">▣ Descargar PDF</a></div></div><div class="dash-report"><span>♙</span><h3>Usuarios</h3><p>Relación de cuentas y estados. Disponible solo para administradores autenticados.</p><div class="dash-export-actions"><a class="dash-btn ghost" href="{{ route('admin.reports.users') }}">↓ Descargar CSV</a><a class="dash-btn ghost" href="{{ route('admin.reports.users.pdf') }}">▣ Descargar PDF</a></div></div></div>
+<p class="dash-footnote">CSV UTF-8 con separador de punto y coma, compatible con Excel. Las fechas se aplican sobre <code>compra.Fecha_Compra</code>. La información es de práctica; evita difundir los datos personales exportados.</p>
+</section></section>
+</main></div>
+<script src="{{ asset('java/eleven-dashboard.js') }}" defer></script>
+</body></html>

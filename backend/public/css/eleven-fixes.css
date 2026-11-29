@@ -27,3 +27,13 @@ header nav a { font-size:13px !important; }
 .hero-image { object-fit:cover; background:#120e0d; }
 @media(max-width:760px){header .logo-text > span{font-size:24px !important;}header .logo-text small{font-size:7px !important;}header .logo-mark{width:38px !important;height:41px !important;flex-basis:38px;} }
 @media(max-width:420px){header .logo-text > span{font-size:21px !important;}header .logo-mark{width:33px !important;height:36px !important;flex-basis:33px;} }
+
+/* Confirmación visible tras actualizar la cuenta, en todas las páginas con navbar */
+.eleven-profile-toast{position:fixed;z-index:2500;top:94px;right:20px;width:min(390px,calc(100vw - 32px));display:flex;align-items:flex-start;gap:13px;background:#201918;color:#fff8df;padding:17px 15px;border:1px solid #e5bd48;border-left:5px solid #fed444;border-radius:15px;box-shadow:0 16px 40px #0005;font-family:Montserrat,sans-serif;animation:eleven-toast-arrive .24s ease-out}
+.eleven-profile-toast-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#fed444;color:#1c1716}
+.eleven-profile-toast div{flex:1;min-width:0}
+.eleven-profile-toast strong{font-size:14px;color:#fed444}
+.eleven-profile-toast p{margin:4px 0 0;font-size:12px;line-height:1.5;color:#fff8ef}
+.eleven-profile-toast button{display:grid;place-items:center;background:transparent;border:0;color:#fff6d9;cursor:pointer;padding:5px;font-size:14px}
+@keyframes eleven-toast-arrive{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.eleven-profile-toast{top:82px;right:12px}}

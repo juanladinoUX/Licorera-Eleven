@@ -3,3 +3,12 @@
 .eo-card-visual{min-height:182px;padding:20px 23px;margin:0 0 21px;border-radius:18px;background:radial-gradient(circle at 100% 0%,#9c6e50 0%,transparent 50%),linear-gradient(140deg,#27121e,#5d2740);color:#ffe2a2;box-shadow:0 10px 26px #57233835;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .eo-card-visual:before{content:'✦';position:absolute;right:12px;top:-40px;font-size:210px;color:#ffffff09;pointer-events:none}.eo-card-label{font-size:10px;font-weight:900;letter-spacing:.16em}.eo-card-chip{font-size:31px;opacity:.75}.eo-card-visual>strong{font-size:clamp(15px,2.3vw,22px);letter-spacing:.12em;color:#fff}.eo-card-foot{display:flex;justify-content:space-between;gap:8px;font-size:8px;font-weight:700;letter-spacing:.12em}.eo-disclaimer{color:#886d70;font-size:11px;text-align:center;margin:17px 0}
 @media(max-width:520px){.eo-card-visual{min-height:162px;padding:17px}.eo-card-foot{font-size:7px}}
+
+/* V10: compartimos el encabezado real del inicio en todas las vistas de compras. */
+body.ed-body .ed-main{padding-top:125px}
+body.ed-body .ed-main .ed-banner{margin-top:0}
+body.ed-body .ed-line-photo{display:block;flex:0 0 70px;width:70px;height:82px;min-width:70px;max-width:70px;object-fit:contain;object-position:center;background:#fff;border:1px solid #e8dac5;border-radius:12px;padding:6px}
+body.ed-body .ed-line-copy{min-width:0;flex:1}
+body.ed-body .ed-line{gap:14px}
+@media(max-width:768px){body.ed-body .ed-main{padding-top:115px}}
+@media(max-width:530px){body.ed-body .ed-main{padding-top:110px}body.ed-body .ed-line-photo{width:60px;max-width:60px;min-width:60px;height:76px;flex-basis:60px}body.ed-body .ed-line{gap:9px}}

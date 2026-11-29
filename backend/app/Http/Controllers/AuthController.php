@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\ElevenUserValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -22,11 +23,11 @@ class AuthController extends Controller
         // Mensajes en español aunque una instalación antigua conserve APP_LOCALE=en.
         app()->setLocale('es');
         $v = $request->validate([
-            'Nombre' => ['required', 'string', 'max:20'],
-            'Apellido' => ['required', 'string', 'max:20'],
-            'N_Documento' => ['required', 'string', 'max:10'],
+            'Nombre' => ElevenUserValidation::nombre(),
+            'Apellido' => ElevenUserValidation::nombre(),
+            'N_Documento' => ElevenUserValidation::documento(),
             'Correo' => ['required', 'email', 'max:50', Rule::unique('usuario', 'Correo')],
-            'Direccion' => ['required', 'string', 'max:50'],
+            'Direccion' => ElevenUserValidation::direccion(),
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
         ]);
 
@@ -86,7 +87,10 @@ class AuthController extends Controller
 
         Auth::login($user, false);
         $request->session()->regenerate();
-        return $user->isAdmin() ? redirect()->route('admin.dashboard') : redirect()->route('home');
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard')->with('show_admin_transition', true);
+        }
+        return redirect()->route('home');
     }
 
     public function requestPasswordReset(Request $request)
@@ -126,11 +130,12 @@ class AuthController extends Controller
 
     public function updateProfile(Request $request)
     {
+        app()->setLocale('es');
         $user = $request->user();
         $v = $request->validate([
-            'Nombre' => ['required','string','max:20'],
-            'Apellido' => ['required','string','max:20'],
-            'Direccion' => ['required','string','max:50'],
+            'Nombre' => ElevenUserValidation::nombre(),
+            'Apellido' => ElevenUserValidation::nombre(),
+            'Direccion' => ElevenUserValidation::direccion(),
             'current_password' => ['required_with:password'],
             'password' => ['nullable','confirmed',Password::min(8)->mixedCase()->numbers()],
         ]);
@@ -151,6 +156,6 @@ class AuthController extends Controller
             $user->Contrasena = Hash::make($v['password']);
         }
         $user->save();
-        return back()->with('success', 'Perfil actualizado.');
+        return redirect()->route('home')->with('profile_updated', 'Datos actualizados correctamente');
     }
 }

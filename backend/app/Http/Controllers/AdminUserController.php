@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\ElevenUserValidation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,7 @@ class AdminUserController extends Controller
 
     private function validated(Request $request, ?User $user = null): array
     {
+        app()->setLocale('es');
         $emailRules = [];
         // El SQL histórico contiene algunos correos repetidos. No impedimos editar
         // esos registros mientras el correo permanezca igual.
@@ -22,11 +24,11 @@ class AdminUserController extends Controller
             $emailRules[] = Rule::unique('usuario', 'Correo');
         }
         return $request->validate([
-            'Nombre' => ['required','string','max:20'],
-            'Apellido' => ['required','string','max:20'],
-            'N_Documento' => ['required','string','max:10'],
+            'Nombre' => ElevenUserValidation::nombre(),
+            'Apellido' => ElevenUserValidation::nombre(),
+            'N_Documento' => ElevenUserValidation::documento(),
             'Correo' => array_merge(['required','email','max:50'], $emailRules),
-            'Direccion' => ['required','string','max:50'],
+            'Direccion' => ElevenUserValidation::direccion(),
             'Rol_User' => ['required',Rule::in(['Admin','Cliente'])],
             'estado' => ['required',Rule::in(['0','1'])],
             'password' => [$user?->exists ? 'nullable' : 'required', 'confirmed', Password::min(8)->mixedCase()->numbers()],

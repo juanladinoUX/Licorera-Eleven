@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Compra;
+use App\Models\Receta;
+use App\Support\ElevenReportPdf;
+use Illuminate\Support\Facades\Schema;
 use App\Models\Product;
 use App\Models\User;
 use Carbon\Carbon;
@@ -55,7 +58,10 @@ class AdminController extends Controller
         });
         $maxRevenue = max(1, (float) $chart->max('revenue'));
 
+        $recipesReady = Schema::hasTable('recetas');
         return view('admin.dashboard', [
+            'recipesReady' => $recipesReady,
+            'recipes' => $recipesReady ? Receta::orderByDesc('ID_Receta')->get() : collect(),
             'products' => Product::query()->orderByDesc('ID_Product')->limit(30)->get(),
             'users' => User::query()->orderByDesc('ID_user')->limit(30)->get(),
             'orders' => (clone $query)->with('usuario')->orderByDesc('Fecha_Compra')->orderByDesc('ID_Compra')->limit(25)->get(),
@@ -122,5 +128,56 @@ class AdminController extends Controller
             }
             fclose($out);
         }, 'eleven_usuarios_'.now()->format('Ymd_His').'.csv', ['Content-Type'=>'text/csv; charset=UTF-8','Cache-Control'=>'no-store']);
+    }
+
+    /** PDF de compras: exactamente el mismo intervalo que el CSV y el dashboard. */
+    public function exportPurchasesPdf(Request $request)
+    {
+        $filters = $this->filters($request);
+        $orders = $this->purchaseQuery($filters)->with('usuario')->orderBy('ID_Compra')->get();
+        $rows = $orders->map(fn ($o) => [
+            '#'.$o->ID_Compra,
+            $o->Fecha_Compra?->format('d/m/Y') ?? '-',
+            trim(($o->usuario?->Nombre ?? 'Sin usuario').' '.($o->usuario?->Apellido ?? '')),
+            $o->usuario?->Correo ?? '-',
+            '$'.number_format((float) $o->Total_Compra, 0, ',', '.'),
+        ])->all();
+        $period = ($filters['desde'] ?? 'Inicio').' a '.($filters['hasta'] ?? 'Hoy');
+        $pdf = ElevenReportPdf::build('Compras registradas', 'Datos de la tabla compra · Periodo: '.$period, [
+            ['label'=>'ID','width'=>42], ['label'=>'Fecha','width'=>72], ['label'=>'Usuario','width'=>140],
+            ['label'=>'Correo','width'=>146], ['label'=>'Valor COP','width'=>99],
+        ], $rows, [
+            'Compras: '.$orders->count(),
+            'Total: $'.number_format((float)$orders->sum('Total_Compra'),0,',','.'),
+        ]);
+        return response($pdf, 200, [
+            'Content-Type'=>'application/pdf',
+            'Content-Disposition'=>'attachment; filename="eleven_reporte_compras_'.now()->format('Ymd_His').'.pdf"',
+            'Cache-Control'=>'no-store, private',
+            'X-Content-Type-Options'=>'nosniff',
+        ]);
+    }
+
+    /** El reporte de usuarios evita exportar números de documento. */
+    public function exportUsersPdf()
+    {
+        $users = User::orderBy('ID_user')->get();
+        $rows = $users->map(fn ($u) => [
+            '#'.$u->ID_user, trim($u->Nombre.' '.$u->Apellido), $u->Correo,
+            $u->Rol_User, $u->estado ? 'Activo' : 'Inactivo',
+        ])->all();
+        $pdf = ElevenReportPdf::build('Usuarios registrados', 'Relación de cuentas de usuario · Acceso administrativo', [
+            ['label'=>'ID','width'=>43], ['label'=>'Nombre completo','width'=>150],
+            ['label'=>'Correo','width'=>156], ['label'=>'Rol','width'=>65], ['label'=>'Estado','width'=>85],
+        ], $rows, [
+            'Usuarios: '.$users->count(),
+            'Activos: '.$users->where('estado', true)->count(),
+        ]);
+        return response($pdf, 200, [
+            'Content-Type'=>'application/pdf',
+            'Content-Disposition'=>'attachment; filename="eleven_reporte_usuarios_'.now()->format('Ymd_His').'.pdf"',
+            'Cache-Control'=>'no-store, private',
+            'X-Content-Type-Options'=>'nosniff',
+        ]);
     }
 }
