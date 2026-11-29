@@ -73,7 +73,7 @@
 <br><small>{{ $p->Descuento_Inicio && \Carbon\Carbon::today('America/Bogota')->toDateString() < $p->Descuento_Inicio->format('Y-m-d') ? 'Programado' : 'Finalizado o fuera de vigencia' }} ({{ $p->Descuento_Porcentaje }} %)</small>
 @endif</td><td><span class="dash-pill {{ $p->Estado_Product ? 'on' : 'off' }}">{{ $p->Estado_Product ? 'Activo' : 'Inactivo' }}</span></td><td><div class="dash-actions"><a href="{{ route('admin.products.edit',$p) }}">Editar</a><form method="POST" action="{{ route('admin.products.toggle',$p) }}">@csrf @method('PATCH')<button type="submit">{{ $p->Estado_Product ? 'Desactivar' : 'Activar' }}</button></form></div></td></tr>
 @empty<tr><td colspan="6">No hay productos registrados.</td></tr>@endforelse
-</tbody></table></div><p class="dash-footnote">Mostrando hasta 30 productos. El resto permanece disponible en MySQL.</p></section>
+</tbody></table></div><p class="dash-footnote">Se muestran todos los productos registrados, sin límite de filas. Usa la búsqueda para encontrar un producto.</p></section>
 </section>
 
 <section class="dash-section" data-section="estadisticas">
@@ -94,7 +94,7 @@
 <div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>Producto</th><th>Stock actual</th><th>Mínimo</th><th>Estado</th><th>Valor de inventario</th><th>Editar</th></tr></thead><tbody>
 @forelse($inventoryPreview as $p)<tr><td><div class="table-product"><img src="{{ $p->imageUrl() }}" loading="lazy" alt=""><strong>{{ $p->Nombre_Product }}</strong></div></td><td>{{ $p->Stock_Product }}</td><td>{{ $p->Stock_Minimo }}</td><td>@if($p->Stock_Product <= 0)<span class="v19-stock-status">Agotado</span>@elseif($p->hasLowStock())<span class="v19-stock-status">Bajo mínimo</span>@else<span class="dash-pill on">Disponible</span>@endif</td><td>${{ number_format((float)$p->Valor_Product * (int)$p->Stock_Product,0,',','.') }}</td><td><a href="{{ route('admin.products.edit',$p) }}">Editar</a></td></tr>
 @empty<tr><td colspan="6">Sin productos.</td></tr>@endforelse
-</tbody></table></div><p class="dash-footnote">Vista rápida de los 20 productos con menos existencias. Descarga CSV o PDF para consultar la totalidad del inventario.</p>
+</tbody></table></div><p class="dash-footnote">Se muestran todos los productos del inventario, ordenados de menor a mayor existencia. También puedes exportarlos en CSV o PDF.</p>
 </section></section>
 <section class="dash-section" data-section="recetario">
 <section class="dash-card">
@@ -133,7 +133,7 @@
 <label class="dash-cancel-confirm"><input type="checkbox" required name="confirmar_eliminacion" value="1"> Entiendo que se eliminarán <code>compra</code> y sus detalles de <code>product_compra</code>, con restitución de stock, y que no podré deshacerlo.</label>
 <button class="dash-btn ghost danger" type="submit">Eliminar compra definitivamente</button></form></details></td></tr>
 @empty<tr><td colspan="8">Sin registros para el período consultado.</td></tr>@endforelse
-</tbody></table></div><p class="dash-footnote">Se muestran 80 registros recientes. Si el total y las líneas no coinciden o hay datos históricos ambiguos, el borrado se bloquea. No se usa ninguna tabla adicional de anulaciones.</p></section>
+</tbody></table></div><p class="dash-footnote">Se muestran todas las ventas registradas del período seleccionado. Si el total y las líneas no coinciden o hay datos históricos ambiguos, el borrado se bloquea. No se usa ninguna tabla adicional de anulaciones.</p></section>
 </section>
 <section class="dash-section" data-section="reportes">
 <section class="dash-card"><div class="card-head"><div><span class="dash-eyebrow">ANÁLISIS Y EXPORTACIONES</span><h2>Informes y exportaciones</h2><p>Exportaciones de las tablas originales <code>compra</code> y <code>usuario</code>.</p></div></div>
@@ -148,8 +148,8 @@
 <dialog class="v19-stock-dialog" id="v19-stock-dialog" aria-labelledby="v19-stock-title" data-signature="{{ $lowStockProducts->map(fn ($p) => $p->ID_Product.':'.$p->Stock_Product.':'.$p->Stock_Minimo)->join(',') }}">
 <div class="v19-dialog-header"><div><span class="dash-eyebrow">ALERTA DE INVENTARIO</span><h2 id="v19-stock-title">🔔 Productos con existencias bajas</h2><p>Los productos de esta lista están por debajo de su mínimo configurado.</p></div><button type="button" class="v19-dialog-close" data-close-stock aria-label="Cerrar aviso">×</button></div>
 @if($lowStockProducts->isEmpty())<p>¡Todo al día! No hay productos por debajo de su stock mínimo.</p>
-@else<div class="v19-stock-list">@foreach($lowStockProducts->take(15) as $p)<div class="v19-stock-item"><img src="{{ $p->imageUrl() }}" alt="" loading="lazy"><div><strong>{{ $p->Nombre_Product }}</strong><span>{{ $p->Stock_Product }} disponibles · mínimo {{ $p->Stock_Minimo }}</span></div><a href="{{ route('admin.products.edit',$p) }}">Actualizar</a></div>@endforeach</div>
-@if($lowStockProducts->count()>15)<p>Y {{ $lowStockProducts->count()-15 }} productos adicionales. Consulta el reporte completo de inventario.</p>@endif
+@else<div class="v19-stock-list">@foreach($lowStockProducts as $p)<div class="v19-stock-item"><img src="{{ $p->imageUrl() }}" alt="" loading="lazy"><div><strong>{{ $p->Nombre_Product }}</strong><span>{{ $p->Stock_Product }} disponibles · mínimo {{ $p->Stock_Minimo }}</span></div><a href="{{ route('admin.products.edit',$p) }}">Actualizar</a></div>@endforeach</div>
+
 @endif
 <div class="v19-dialog-actions"><button type="button" class="dash-btn ghost" data-close-stock>Cerrar</button><button type="button" class="dash-btn primary" data-show-inventory>Ver inventario</button></div>
 </dialog>

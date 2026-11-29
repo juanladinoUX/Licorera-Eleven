@@ -49,6 +49,31 @@ class Product extends Model
         return $this->discountPercent() > 0;
     }
 
+    private static $dealsCache = null;
+
+    /**
+     * Productos disponibles con descuento vigente HOY, del mayor al menor porcentaje.
+     * Usa discountPercent(), así que respeta las fechas de inicio y fin sin proceso aparte:
+     * una promoción aparece el día que empieza y desaparece cuando vence.
+     */
+    public static function activeDeals(int $limit = 0)
+    {
+        if (self::$dealsCache === null) {
+            try {
+                self::$dealsCache = static::available()
+                    ->where('Descuento_Porcentaje', '>=', 1)
+                    ->get()
+                    ->filter(fn (Product $p) => $p->hasActiveDiscount())
+                    ->sortByDesc(fn (Product $p) => $p->discountPercent())
+                    ->values();
+            } catch (\Throwable $e) {
+                // Si la base de datos no está lista, simplemente no hay avisos.
+                self::$dealsCache = collect();
+            }
+        }
+        return $limit > 0 ? self::$dealsCache->take($limit) : self::$dealsCache;
+    }
+
     /** Precio de lista en pesos enteros, SIN descuento. */
     public function effectivePriceCop(): int
     {

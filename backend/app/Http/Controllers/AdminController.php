@@ -65,17 +65,19 @@ class AdminController extends Controller
         $bestsellers = AdminReportController::bestSellers($filters, 15);
         $countQuery = DB::table('compra')->select('ID_User')->selectRaw('COUNT(*) AS cantidad');
         $purchasesByUser = $countQuery->groupBy('ID_User')->pluck('cantidad', 'ID_User');
-        $tiposClientes = User::query()->orderByDesc('ID_user')->limit(30)->pluck('ID_user')->mapWithKeys(function ($id) use ($purchasesByUser) {
+        // Los CRUD cargan todos los registros: el administrador debe poder gestionar todo el catálogo y las cuentas.
+        $users = User::query()->orderByDesc('ID_user')->get();
+        $tiposClientes = $users->pluck('ID_user')->mapWithKeys(function ($id) use ($purchasesByUser) {
             $count = (int) ($purchasesByUser[$id] ?? 0);
             return [$id => $count === 0 ? 'Nuevo' : ($count <= 2 ? 'Ocasional' : ($count <= 5 ? 'Habitual' : 'Frecuente'))];
         })->all();
         return view('admin.dashboard', [
             'recipesReady' => $recipesReady,
             'recipes' => $recipesReady ? Receta::orderByDesc('ID_Receta')->get() : collect(),
-            'products' => Product::query()->orderByDesc('ID_Product')->limit(30)->get(),
-            'users' => User::query()->orderByDesc('ID_user')->limit(30)->get(),
+            'products' => Product::query()->orderByDesc('ID_Product')->get(),
+            'users' => $users,
             'tiposClientes' => $tiposClientes,
-            'orders' => $allOrders->orderByDesc('Fecha_Compra')->orderByDesc('ID_Compra')->limit(80)->get(),
+            'orders' => $allOrders->orderByDesc('Fecha_Compra')->orderByDesc('ID_Compra')->get(),
             'totalSales' => $total,
             'purchaseCount' => $purchaseCount,
             'avgSale' => $purchaseCount > 0 ? $total / $purchaseCount : 0,
@@ -86,7 +88,7 @@ class AdminController extends Controller
             'lowStock' => $lowStockProducts->count(),
             'lowStockProducts' => $lowStockProducts,
             'bestsellers' => $bestsellers,
-            'inventoryPreview' => Product::orderBy('Stock_Product')->orderBy('Nombre_Product')->limit(20)->get(),
+            'inventoryPreview' => Product::orderBy('Stock_Product')->orderBy('Nombre_Product')->get(),
             'inventoryValue' => (float) (DB::table('productos')->selectRaw('COALESCE(SUM(Stock_Product * Valor_Product), 0) AS total')->first()?->total ?? 0),
             'chart' => $chart,
             'maxRevenue' => $maxRevenue,

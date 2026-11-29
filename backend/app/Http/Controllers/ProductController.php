@@ -12,6 +12,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $category = $request->string('categoria')->trim()->toString();
+        $onlyOffers = $request->boolean('oferta');
         $databaseReady = true;
         try {
             $q = Product::available()->orderBy('Nombre_Product');
@@ -25,12 +26,16 @@ class ProductController extends Controller
             if ($category !== '' && $category !== 'Todos') {
                 $products = $products->filter(fn (Product $p) => $p->category === $category)->values();
             }
+            // Filtro "En oferta": solo productos con descuento vigente hoy.
+            if ($onlyOffers) {
+                $products = $products->filter(fn (Product $p) => $p->hasActiveDiscount())->values();
+            }
         } catch (QueryException $e) {
             report($e);
             $databaseReady = false;
             $products = collect();
         }
-        return view('productos', compact('products', 'databaseReady', 'category'));
+        return view('productos', compact('products', 'databaseReady', 'category', 'onlyOffers'));
     }
 
     public function create() { return view('admin.products.form', ['product' => new Product()]); }
