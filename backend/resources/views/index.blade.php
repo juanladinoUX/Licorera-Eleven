@@ -81,6 +81,7 @@
                 <p class="section-desc">Una selección pensada para acompañar tus mejores momentos en Eleven.</p>
             </div>
 
+            @include('partials.promo-banner')
             @unless($databaseReady)
                 <p class="eleven-alert" role="status">No es posible cargar los productos en este momento. Revisa la conexión a MySQL.</p>
             @endunless

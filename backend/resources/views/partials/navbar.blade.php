@@ -16,7 +16,8 @@
                 <nav>
                     <ul>
                         <li><a href="{{ route('home') }}">inicio</a></li>
-                        <li><a href="{{ route('products.index') }}">productos</a></li>
+                        @php $eleven_navDeals = \App\Models\Product::activeDeals()->count(); @endphp
+                        <li><a href="{{ route('products.index') }}">productos @if($eleven_navDeals > 0)<span class="eleven-promo-dot" title="{{ $eleven_navDeals }} {{ $eleven_navDeals === 1 ? 'producto en oferta' : 'productos en oferta' }}">{{ $eleven_navDeals }}</span>@endif</a></li>
                         <li><a href="{{ route('recipes.index') }}">recetario</a></li>
                         <li><a href="{{ route('home') }}#ubicacion">ubicación</a></li><li><a href="{{ route('home') }}#domicilios">domicilios</a></li>
                         <li><a href="{{ route('home') }}#contactanos">contactanos</a></li>
@@ -37,6 +38,9 @@
             </div>
         </div>
     </header>
+
+@if(\App\Models\Product::activeDeals()->isNotEmpty())@include('partials.promo-styles')@endif
+@include('partials.promo-toast')
 
 @if(session('profile_updated'))
     <div class="eleven-profile-toast" id="eleven-profile-toast" role="status" aria-live="polite">

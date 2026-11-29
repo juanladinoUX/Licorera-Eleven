@@ -15,10 +15,12 @@
 <p class="section-desc">Explora nuestra selección, encuentra tus favoritos y consulta la disponibilidad.</p>
 <form action="{{ route('products.index') }}" method="GET" class="eleven-search"><input name="q" placeholder="Buscar producto..." value="{{ request('q') }}" maxlength="80" aria-label="Buscar producto"><button class="btn btn-primary" type="submit">Buscar</button></form>
 </div>
+@include('partials.promo-banner')
 <div class="category-pills">
 @foreach(['Todos','Cerveza','Whisky','Aguardiente','Ron','Vodka','Tequilas','Ginebras','Otros'] as $c)
-<a class="pill {{ (($category ?: 'Todos') === $c) ? 'active' : '' }}" href="{{ route('products.index', array_filter(['categoria' => $c === 'Todos' ? null : $c,'q' => request('q')])) }}">{{ $c }}</a>
+<a class="pill {{ ((($category ?: 'Todos') === $c) && !($c === 'Todos' && $onlyOffers)) ? 'active' : '' }}" href="{{ route('products.index', array_filter(['categoria' => $c === 'Todos' ? null : $c,'q' => request('q'),'oferta' => ($c !== 'Todos' && $onlyOffers) ? 1 : null])) }}">{{ $c }}</a>
 @endforeach
+<a class="pill {{ $onlyOffers ? 'active' : '' }}" href="{{ route('products.index', array_filter(['categoria' => $category ?: null,'q' => request('q'),'oferta' => $onlyOffers ? null : 1])) }}">🔥 En oferta</a>
 </div>
 @if(!$databaseReady)<p class="eleven-alert">MySQL todavía no está conectado o falta importar <code>proyecto.sql</code>. Puedes revisar el diseño y configurar la BD después.</p>@endif
 <div class="product-grid">

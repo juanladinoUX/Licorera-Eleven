@@ -25,7 +25,7 @@
         <form method="POST" action="{{ route('login.store') }}">
             @csrf
             <div class="grupo-formulario"><label for="email">Correo electrónico</label><input id="email" type="email" name="email" value="{{ old('email', session('registered_email', '')) }}" required autocomplete="email"></div>
-            <div class="grupo-formulario"><label for="password">Contraseña</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
+            <div class="grupo-formulario"><label for="password">Contraseña</label><div class="campo-password"><input id="password" type="password" name="password" required autocomplete="current-password"><button type="button" class="boton-ojo" data-password-toggle="password" aria-controls="password" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></div>
             <button class="boton" type="submit">Iniciar sesión</button>
             <p class="texto-final">¿No tienes cuenta? <a href="{{ route('register') }}">Crear cuenta</a></p>
             <p class="texto-final"><a href="{{ route('password.help') }}">Recuperar contraseña</a> · <a href="{{ route('home') }}">Inicio</a></p>
@@ -40,5 +40,6 @@
         <button type="button" class="eleven-dialog-action" data-auth-dismiss>Continuar al inicio de sesión</button>
     </dialog>
 @endif
+<script src="{{ asset('java/eleven-password-toggle.js') }}" defer></script>
 <script src="{{ asset('java/eleven-auth-feedback.js') }}" defer></script>
 </body></html>

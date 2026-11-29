@@ -36,8 +36,8 @@
             <div class="grupo-formulario"><label for="Pais_Residencia">País de residencia</label><input type="text" id="Pais_Residencia" name="Pais_Residencia" maxlength="80" value="{{ old('Pais_Residencia','Colombia') }}" required autocomplete="country-name"></div>
             <div class="grupo-formulario"><label for="Correo">Correo electrónico</label><input type="email" id="Correo" name="Correo" maxlength="50" value="{{ old('Correo') }}" required autocomplete="email"></div>
             <div class="grupo-formulario"><label for="Direccion">Dirección</label><input type="text" id="Direccion" name="Direccion" minlength="5" maxlength="50" value="{{ old('Direccion') }}" required autocomplete="street-address"></div>
-            <div class="grupo-formulario"><label for="password">Contraseña</label><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"><small>Mínimo 8 caracteres, mayúscula, minúscula y número.</small></div>
-            <div class="grupo-formulario"><label for="password_confirmation">Confirmar contraseña</label><input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"></div>
+            <div class="grupo-formulario"><label for="password">Contraseña</label><div class="campo-password"><input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"><button type="button" class="boton-ojo" data-password-toggle="password" aria-controls="password" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div><small>Mínimo 8 caracteres, mayúscula, minúscula y número.</small></div>
+            <div class="grupo-formulario"><label for="password_confirmation">Confirmar contraseña</label><div class="campo-password"><input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"><button type="button" class="boton-ojo" data-password-toggle="password_confirmation" aria-controls="password_confirmation" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña"><i class="fa-solid fa-eye" aria-hidden="true"></i></button></div></div>
             <div class="campo-completo">
                 <button class="boton" type="submit"><i class="fa-solid fa-user-check" aria-hidden="true"></i> Crear cuenta</button>
                 <p class="texto-final">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a> · <a href="{{ route('home') }}">Inicio</a></p>
@@ -64,6 +64,7 @@
 @if ($errors->any())
     <script type="application/json" id="eleven-register-errors">@json($errors->toArray())</script>
 @endif
+<script src="{{ asset('java/eleven-password-toggle.js') }}" defer></script>
 <script src="{{ asset('java/eleven-auth-feedback.js') }}" defer></script>
 <script src="{{ asset('java/eleven-register-age.js') }}" defer></script>
 </body>

@@ -24,8 +24,9 @@
   <div class="ed-card-title"><span>02</span><h2>Seleccionar método de pago</h2></div>
   <div class="ed-details"><div><span>Cliente</span><strong>{{ auth()->user()->Nombre }} {{ auth()->user()->Apellido }}</strong></div><div><span>Correo</span><strong>{{ auth()->user()->Correo }}</strong></div></div>
   <div class="eo-card-visual" aria-label="Vista previa de tarjeta">
-    <span class="eo-card-label">ELEVEN · CHECKOUT</span><span class="eo-card-chip">▦</span>
-    <strong data-eo-card-preview>•••• &nbsp; •••• &nbsp; •••• &nbsp; ••••</strong>
+    <span class="eo-card-top"><span class="eo-card-label">ELEVEN · CHECKOUT</span><button type="button" class="eo-card-reveal" id="eo-card-reveal" aria-pressed="false" aria-controls="eo-card-number-preview">Mostrar número</button></span>
+    <span class="eo-card-chip">▦</span>
+    <strong id="eo-card-number-preview" data-eo-card-preview aria-live="off">•••• •••• •••• ••••</strong>
     <span class="eo-card-foot"><span data-eo-card-name>DATOS DE TARJETA</span><span data-eo-card-expiry>MM/AA</span></span>
   </div>
   <form method="POST" action="{{ route('orders.confirm') }}" id="ed-confirm-form" autocomplete="off" novalidate>
